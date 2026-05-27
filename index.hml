@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PNTP Auditoria — Defensoria Pública</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+
+  :root {
+    --bg:       #0f1117;
+    --surface:  #181c27;
+    --border:   #272d3e;
+    --accent:   #4f8ef7;
+    --accent2:  #7c5ce4;
+    --green:    #1ec97a;
+    --red:      #f05c5c;
+    --yellow:   #f5b800;
+    --muted:    #5a6480;
+    --text:     #dde3f7;
+    --text-dim: #8892b0;
+    --essen:    #f5b800;
+    --obrig:    #4f8ef7;
+    --recom:    #7c5ce4;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    min-height: 100vh;
+  }
+
+  /* ── TOP BAR ─────────────────────────────── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: .04em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: .08em;
+  }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all .15s;
+    background: transparent;
+    color: var(--text-dim);
+  }
+  .btn:hover { background: var(--border); color: var(--text); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #3a7de8; }
+  .btn-danger { color: var(--red); border-color: #3a2020; }
+  .btn-danger:hover { background: #3a2020; }
+
+  /* ── LAYOUT ────────────────────────────────── */
+  .layout { display: flex; height: calc(100vh - 56px); }
+
+  /* ── SIDEBAR ─────────────────────────────── */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px 0;
+  }
+  .sidebar-section {
+    padding: 0 16px;
+    margin-bottom: 20px;
+  }
+  .sidebar-label {
+    font-size: 9px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .12s;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+  .nav-item:hover { background: var(--border); color: var(--text); }
+  .nav-item.active { background: rgba(79,142,247,.15); color: var(--accent); }
+  .nav-item .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .nav-item .count {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* ── MAIN ────────────────────────────────── */
+  .main { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* ── DASHBOARD ─────────────────────────── */
+  #view-dashboard { }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; }
+  .stat-sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+
+  /* ── DIMENSION CARDS (dashboard) ─────────── */
+  .dim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .dim-card:hover { border-color: var(--accent); }
+  .dim-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .dim-card-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+  .dim-card-num { font-size: 10px; color: var(--muted); }
+  .dim-mini-bars { display: flex; gap: 3px; }
+  .dim-mini-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+  .dim-mini-fill { height: 100%; border-radius: 2px; }
+
+  /* ── CRITERIA VIEW ────────────────────────── */
+  .criteria-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .criteria-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-chip {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    color: var(--text-dim);
+    transition: all .12s;
+    background: transparent;
+    font-family: 'DM Mono', monospace;
+  }
+  .filter-chip:hover, .filter-chip.active { color: var(--text); }
+  .filter-chip[data-val="all"].active { border-color: var(--text); background: var(--border); }
+  .filter-chip[data-val="atende"].active { border-color: var(--green); color: var(--green); background: rgba(30,201,122,.08); }
+  .filter-chip[data-val="nao_atende"].active { border-color: var(--red); color: var(--red); background: rgba(240,92,92,.08); }
+  .filter-chip[data-val="a_verificar"].active { border-color: var(--yellow); color: var(--yellow); background: rgba(245,184,0,.08); }
+  .filter-chip[data-val="pendente"].active { border-color: var(--muted); color: var(--muted); background: rgba(90,100,128,.1); }
+  .filter-chip[data-val="essencial"].active { border-color: var(--essen); color: var(--essen); }
+  .filter-chip[data-val="obrigatorio"].active { border-color: var(--obrig); color: var(--obrig); }
+  .filter-chip[data-val="recomendado"].active { border-color: var(--recom); color: var(--recom); }
+
+  .search-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 7px 12px;
+    outline: none;
+    width: 240px;
+    transition: border-color .15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+
+  /* ── CRITERION CARD ─────────────────────── */
+  .criterion-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  .criterion-card.status-atende { border-left: 3px solid var(--green); }
+  .criterion-card.status-nao_atende { border-left: 3px solid var(--red); }
+  .criterion-card.status-a_verificar { border-left: 3px solid var(--yellow); }
+  .criterion-card.status-pendente { border-left: 3px solid var(--border); }
+
+  .criterion-head {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .criterion-id {
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 36px;
+    font-weight: 500;
+  }
+  .criterion-text {
+    flex: 1;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .criterion-badges { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .badge {
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .badge-essencial { background: rgba(245,184,0,.15); color: var(--essen); }
+  .badge-obrigatorio { background: rgba(79,142,247,.15); color: var(--obrig); }
+  .badge-recomendado { background: rgba(124,92,228,.15); color: var(--recom); }
+
+  .status-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    cursor: pointer;
+    transition: all .12s;
+    font-weight: 500;
+  }
+  .status-btn.s-atende { background: rgba(30,201,122,.15); color: var(--green); }
+  .status-btn.s-nao_atende { background: rgba(240,92,92,.15); color: var(--red); }
+  .status-btn.s-a_verificar { background: rgba(245,184,0,.15); color: var(--yellow); }
+  .status-btn.s-pendente { background: var(--border); color: var(--muted); }
+
+  .expand-icon {
+    color: var(--muted);
+    font-size: 10px;
+    transition: transform .2s;
+    flex-shrink: 0;
+  }
+  .criterion-card.open .expand-icon { transform: rotate(90deg); }
+
+  .criterion-body {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .criterion-card.open .criterion-body { display: block; }
+
+  .body-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .body-grid.full { grid-template-columns: 1fr; }
+
+  .field-label {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .field-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 7px 10px;
+    outline: none;
+    width: 100%;
+    transition: border-color .15s;
+  }
+  .field-input:focus { border-color: var(--accent); }
+  .field-input::placeholder { color: var(--muted); }
+  textarea.field-input { resize: vertical; min-height: 60px; }
+
+  .status-radio-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .status-radio {
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all .12s;
+    color: var(--muted);
+    background: transparent;
+    font-family: 'DM Mono', monospace;
+  }
+  .status-radio:hover { background: var(--border); }
+  .status-radio.sel-atende { background: rgba(30,201,122,.15); border-color: var(--green); color: var(--green); }
+  .status-radio.sel-nao_atende { background: rgba(240,92,92,.15); border-color: var(--red); color: var(--red); }
+  .status-radio.sel-a_verificar { background: rgba(245,184,0,.15); border-color: var(--yellow); color: var(--yellow); }
+  .status-radio.sel-pendente { background: var(--border); border-color: var(--muted); color: var(--text); }
+
+  .items-verify {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .item-chip {
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(79,142,247,.08);
+    border: 1px solid rgba(79,142,247,.2);
+    color: var(--accent);
+    letter-spacing: .04em;
+  }
+
+  .description-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    max-height: 100px;
+    overflow-y: auto;
+  }
+
+  /* ── TOAST ─────────────────────────────── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 12px;
+    z-index: 999;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all .2s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.ok { border-color: var(--green); color: var(--green); }
+  .toast.warn { border-color: var(--yellow); color: var(--yellow); }
+
+  /* ── MODAL ─────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    display: none;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    width: 500px;
+    max-width: 95vw;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal h2 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+  .modal textarea {
+    width: 100%;
+    height: 300px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 10px;
+    outline: none;
+    resize: none;
+  }
+  .modal-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+
+  /* ── SECTION HEADER ─────────────────────── */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .num {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-weight: 400;
+  }
+
+  .view-hidden { display: none !important; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 60px 20px;
+    font-size: 13px;
+  }
+  .empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+
+  .export-note { font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+  .counter-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .counter-item { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+  .counter-dot { width: 8px; height: 8px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <span>PNTP</span>
+    <span class="logo-badge">DEFENSORIA</span>
+    <span style="color:var(--muted); font-weight:400; font-size:12px;">Auditoria de Transparência</span>
+  </div>
+  <div class="header-actions">
+    <input class="search-input" id="globalSearch" placeholder="🔍  Buscar critério…" oninput="applyFilters()">
+    <button class="btn" onclick="openImport()">Importar</button>
+    <button class="btn btn-primary" onclick="exportData()">Exportar CSV</button>
+    <button class="btn btn-danger" onclick="confirmReset()">Resetar</button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Visão Geral</div>
+      <div class="nav-item active" onclick="showView('dashboard', this)">
+        <span class="dot" style="background:var(--accent)"></span>
+        Dashboard
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Matriz Comum</div>
+      <div id="nav-dims"></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Específica</div>
+      <div class="nav-item" onclick="showView('dim-24', this)" id="nav-24">
+        <span class="dot" style="background:var(--recom)"></span>
+        24. Atividades Finalísticas
+        <span class="count" id="cnt-24">—</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+
+    <!-- DASHBOARD -->
+    <div id="view-dashboard">
+      <div class="section-title" style="margin-bottom:20px">
+        Dashboard
+        <span class="num" id="lastSave"></span>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="section-title">Progresso por Dimensão</div>
+      <div class="dim-grid" id="dimGrid"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-overlay" id="importModal">
+  <div class="modal">
+    <h2>Importar Dados</h2>
+    <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Cole o JSON exportado anteriormente:</p>
+    <textarea id="importText" placeholder='{"criterios":{...}}'></textarea>
+    <p class="export-note">⚠ Isso substituirá todos os dados atuais.</p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeImport()">Cancelar</button>
+      <button class="btn btn-primary" onclick="doImport()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA — Critérios Defensoria Pública
+// ═══════════════════════════════════════════════════════
+const DIMENSIONS = [
+  {
+    id: 1, code: "dim-1", title: "Informações Prioritárias",
+    criteria: [
+      { id:"1.1", text:"Possui sítio oficial próprio na internet?", class:"essencial", items:["disponibilidade"], desc:"Os Poderes e órgãos devem manter sítio oficial próprio na internet. A inexistência impede a avaliação dos demais critérios (índice 0%)." },
+      { id:"1.2", text:"Possui portal da transparência próprio ou compartilhado na internet?", class:"essencial", items:["disponibilidade"], desc:"Deve existir link, atalho ou redirecionamento para seção específica com conteúdo de transparência ativa e passiva." },
+      { id:"1.3", text:"O acesso ao portal transparência está visível na capa do site?", class:"obrigatorio", items:["disponibilidade"], desc:"O link para o portal deve estar na página inicial com no máximo um clique." },
+      { id:"1.4", text:"O site e o portal contêm ferramenta de pesquisa de conteúdo que permita o acesso à informação?", class:"obrigatorio", items:["disponibilidade"], desc:"Ferramenta de busca interna com resultados relevantes, visível na capa do site e no portal." },
+    ]
+  },
+  {
+    id: 2, code: "dim-2", title: "Informações Institucionais",
+    criteria: [
+      { id:"2.1", text:"Divulga a estrutura organizacional e a norma que a institui/altera?", class:"obrigatorio", items:["disponibilidade"], desc:"Deve constar a íntegra da norma que institui a estrutura e organograma com relação hierárquica das unidades, incluindo estrutura da Defensoria e suas unidades." },
+      { id:"2.2", text:"Divulga competências e/ou atribuições?", class:"obrigatorio", items:["disponibilidade"], desc:"Descrição das competências, identificando as áreas de atuação da Defensoria Pública." },
+      { id:"2.3", text:"Identifica o nome dos atuais responsáveis pela gestão do Poder/Órgão?", class:"obrigatorio", items:["disponibilidade"], desc:"Identificação dos integrantes da Mesa Diretora, Defensores Públicos e ocupantes de cargos de gestão." },
+      { id:"2.4", text:"Divulga os endereços, telefones e e-mails institucionais?", class:"obrigatorio", items:["disponibilidade"], desc:"Divulgação do endereço, telefone e e-mail da Defensoria Pública e seus respectivos núcleos." },
+      { id:"2.5", text:"Divulga o horário de atendimento?", class:"obrigatorio", items:["disponibilidade"], desc:"Referência ao horário do expediente da Defensoria Pública e seus Núcleos." },
+      { id:"2.6", text:"Divulga os atos normativos próprios?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Portarias, resoluções, instruções e demais atos expedidos diretamente pela Defensoria. Filtro mínimo: tipo de ato, ano e palavra-chave." },
+      { id:"2.7", text:"Divulga as perguntas e respostas mais frequentes (FAQ)?", class:"obrigatorio", items:["disponibilidade"], desc:"Seção com perguntas e respostas relacionadas às atividades e serviços da Defensoria. Pode ter terminologia FAQ ou Perguntas Frequentes." },
+      { id:"2.8", text:"Participa em redes sociais e apresenta link de acesso no sítio?", class:"recomendado", items:["disponibilidade"], desc:"Links para redes sociais (Facebook, Instagram, Twitter etc.) na página principal." },
+      { id:"2.9", text:"Inclui botão do Radar da Transparência Pública no site ou portal?", class:"recomendado", items:["disponibilidade"], desc:"Link direto para radardatransparencia.atricon.org.br em local visível na página inicial." },
+    ]
+  },
+  {
+    id: 3, code: "dim-3", title: "Receita",
+    criteria: [
+      { id:"3.1", text:"Divulga as receitas do Poder ou órgão, evidenciando previsão e realização?", class:"essencial", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Receita prevista e realizada em arquivo/página única. Para Defensoria: valor mensal dos duodécimos fixados e recebidos. Atualidade: máximo 30 dias. Filtro mínimo: exercício (ano) e mês." },
+    ]
+  },
+  {
+    id: 4, code: "dim-4", title: "Despesa",
+    criteria: [
+      { id:"4.1", text:"Divulga o total das despesas empenhadas, liquidadas e pagas?", class:"essencial", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Total empenhado, liquidado e pago em página/arquivo único. Atualidade: máximo 30 dias. Filtro mínimo: exercício (ano), mês ou período." },
+      { id:"4.2", text:"Divulga as despesas por classificação orçamentária?", class:"essencial", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Classificação por unidade orçamentária, função, subfunção, natureza da despesa e fonte dos recursos. Filtro mínimo: exercício, mês/período, classificação orçamentária." },
+      { id:"4.3", text:"Possibilita consulta de empenhos com detalhes do beneficiário, valor, bem/serviço e licitação originária?", class:"essencial", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"A partir do empenho: credor, valor, objeto e procedimento licitatório. Filtro mínimo: número do empenho, CPF/CNPJ do credor, mês, exercício." },
+    ]
+  },
+  {
+    id: 5, code: "dim-5", title: "Convênios e Transferências",
+    criteria: [
+      { id:"5.1", text:"Divulga as transferências voluntárias recebidas (convênios/acordos)?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Número/ano do convênio, órgão repassador, objeto, valor total, valor recebido, vigência e inteiro teor. Filtro mínimo: exercício (ano)." },
+      { id:"5.2", text:"Divulga as transferências realizadas (convênios/acordos)?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Beneficiário, número/ano, objeto, valor total, valor concedido, vigência e inteiro teor. Filtro mínimo: exercício (ano)." },
+      { id:"5.3", text:"Divulga acordos firmados que não envolvam transferência de recursos?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Partes, número/ano, objeto, vigência, obrigações ajustadas e inteiro teor. Filtro mínimo: exercício (ano)." },
+    ]
+  },
+  {
+    id: 6, code: "dim-6", title: "Recursos Humanos",
+    criteria: [
+      { id:"6.1", text:"Divulga relação nominal dos servidores, cargos, lotações, datas de admissão/exoneração e carga horária?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Tabela com nome, cargo/função, lotação, data de admissão, data de exoneração/inativação e carga horária. Filtro mínimo: nome." },
+      { id:"6.2", text:"Divulga a remuneração nominal de cada servidor/autoridade/Membro?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Relação com nome, cargo e remuneração. Vedada consulta apenas individualizada. Filtro mínimo: nome, mês e ano." },
+      { id:"6.3", text:"Divulga a tabela com o padrão remuneratório dos cargos e funções?", class:"obrigatorio", items:["disponibilidade","atualidade"], desc:"Tabela com faixas salariais por cargo/função. Se não atualizada em 1 ano, informar que é a tabela vigente." },
+      { id:"6.4", text:"Divulga a lista de estagiários (nome, data contratação e término)?", class:"recomendado", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Nome completo, data de contratação e data de término. Atualidade: máximo 180 dias. Filtro mínimo: ano de contratação." },
+      { id:"6.5", text:"Publica lista dos terceirizados (nome, função e empresa empregadora)?", class:"recomendado", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Nome completo, função/atividade e nome da empresa empregadora. Atualidade: máximo 180 dias. Filtro mínimo: ano." },
+      { id:"6.6", text:"Divulga íntegra dos editais de concursos e seleções públicas?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Íntegra dos editais de concursos e seleções para provimento de cargos. Atualidade: máximo 1 ano." },
+      { id:"6.7", text:"Divulga informações sobre demais atos dos concursos (lista de aprovados e nomeações)?", class:"obrigatorio", items:["disponibilidade","atualidade","filtro"], desc:"No mínimo lista de aprovados com classificações e nomeações. Pode estar hospedado no site da organizadora com link no portal." },
+    ]
+  },
+  {
+    id: 7, code: "dim-7", title: "Diárias",
+    criteria: [
+      { id:"7.1", text:"Divulga beneficiário, cargo, valor, número de diárias, período, motivo e destino?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Informações em destaque na seção específica (não apenas na seção de despesas). Filtro mínimo: nome, mês e ano." },
+      { id:"7.2", text:"Divulga tabela com valores das diárias dentro/fora do Estado e exterior?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Tabela ou relação com valores conforme legislação local. Se não atualizada há mais de 1 ano, informar que é a versão vigente." },
+    ]
+  },
+  {
+    id: 8, code: "dim-8", title: "Licitações",
+    criteria: [
+      { id:"8.1", text:"Divulga relação das licitações em ordem sequencial com número, modalidade, objeto, data, valor e situação?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Tabela HTML com licitações e dispensas/inexigibilidades. Filtro mínimo: ano, mês, situação e modalidade." },
+      { id:"8.2", text:"Divulga a íntegra dos editais de licitação?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Íntegra dos editais de certames em andamento e encerrados." },
+      { id:"8.3", text:"Divulga a íntegra dos demais documentos das fases interna e externa das licitações?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"TR/projeto básico, justificativa, pareceres, orçamento, atas, impugnações/recursos e homologação." },
+      { id:"8.4", text:"Divulga documentos dos processos de dispensa e inexigibilidade?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"TR, justificativa do fornecedor e preço, pareceres e ato de homologação (exceto dispensas de pequeno valor)." },
+      { id:"8.5", text:"Divulga a íntegra das Atas de Adesão – SRP (caronas)?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Atas de adesão a registros de preços de outros entes (caronas)." },
+      { id:"8.6", text:"Divulga o plano de contratações anual?", class:"recomendado", items:["disponibilidade","atualidade"], desc:"Plano de contratações anual conforme art. 12, §1º da Lei 14.133/2021. Atualidade: máximo 1 ano." },
+      { id:"8.7", text:"Divulga relação de licitantes/contratados sancionados administrativamente?", class:"recomendado", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Nomes dos licitantes/contratados sancionados (art. 156, III e IV da Lei 14.133/2021)." },
+    ]
+  },
+  {
+    id: 9, code: "dim-9", title: "Contratos",
+    criteria: [
+      { id:"9.1", text:"Divulga relação dos contratos com contratado, valor, objeto, vigência e aditivos?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Contratos em ordem sequencial com resumo mínimo. Filtro mínimo: período." },
+      { id:"9.2", text:"Divulga o inteiro teor dos contratos e termos aditivos?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Íntegra dos contratos e, se houver, dos termos aditivos." },
+      { id:"9.3", text:"Divulga relação/lista dos fiscais de cada contrato vigente e encerrado?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Relação com nome dos fiscais e contratos pelos quais são responsáveis. Não basta constar apenas no detalhe do contrato." },
+      { id:"9.4", text:"Divulga a ordem cronológica de pagamentos e justificativas de alterações?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Créditos listados por ordem cronológica, por categoria (bens, locações, serviços e obras). Publicação mensal." },
+    ]
+  },
+  {
+    id: 10, code: "dim-10", title: "Obras",
+    criteria: [
+      { id:"10.1", text:"Divulga informações sobre obras (objeto, situação, datas, empresa e percentual)?", class:"recomendado", items:["disponibilidade","atualidade","gravacao","filtro"], desc:"Tabela com objeto, situação, data início, data conclusão, empresa contratada e percentual concluído." },
+      { id:"10.2", text:"Divulga quantitativos e preços unitários e totais contratados?", class:"obrigatorio", items:["disponibilidade","atualidade","gravacao"], desc:"Quantitativos e preços unitários/totais contratados. Atualidade: até 25 dias úteis após assinatura do contrato." },
+      { id:"10.3", text:"Divulga os quantitativos executados e preços efetivamente pagos?", class:"obrigatorio", items:["disponibilidade","atualidade","gravacao"], desc:"Itens executados com unidade de medida, quantidade, valor unitário e total pago. Atualidade: até 45 dias úteis após conclusão do contrato." },
+      { id:"10.4", text:"Divulga relação de obras paralisadas (motivo, responsável e previsão de reinício)?", class:"obrigatorio", items:["disponibilidade","atualidade","gravacao","filtro"], desc:"Obras paralisadas com motivo, responsável e data prevista de reinício. Em não havendo obras paralisadas, informar expressamente." },
+    ]
+  },
+  {
+    id: 11, code: "dim-11", title: "Planejamento e Prestação de Contas",
+    criteria: [
+      { id:"11.1", text:"Publica a Prestação de Contas do Ano Anterior (Balanço Geral)?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Balanço Orçamentário, Financeiro, Patrimonial e DVP. Arquivo PDF deve ser pesquisável." },
+      { id:"11.2", text:"Divulga o Relatório de Gestão ou Atividades?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Relatório do chefe do Poder/Órgão sobre a gestão no exercício anterior, em seção específica, com PDF pesquisável." },
+      { id:"11.3", text:"Divulga a íntegra da decisão da apreciação ou julgamento das contas pelo Tribunal de Contas?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica"], desc:"Resultado da apreciação/julgamento das contas. Aceita link para o site do TC. Indicar contas com apreciação pendente." },
+      { id:"11.5", text:"Divulga o Relatório de Gestão Fiscal (RGF)?", class:"essencial", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"RGF com todos os anexos obrigatórios. Atualidade: último quadrimestre exigível (prazo: 30 dias após encerramento do quadrimestre)." },
+      { id:"11.7", text:"Divulga o plano estratégico institucional?", class:"recomendado", items:["disponibilidade"], desc:"Plano com objetivos estratégicos, indicadores e metas. Difere do PPA por ter visão de longo prazo." },
+    ]
+  },
+  {
+    id: 12, code: "dim-12", title: "Serviço de Informação ao Cidadão",
+    criteria: [
+      { id:"12.1", text:"Existe o SIC no site ou portal e indica a unidade/setor responsável?", class:"obrigatorio", items:["disponibilidade"], desc:"Indicação da unidade responsável pelo SIC dentro da estrutura organizacional." },
+      { id:"12.2", text:"Indica endereço físico, telefone, e-mail e horário de funcionamento do SIC?", class:"obrigatorio", items:["disponibilidade"], desc:"Endereço, telefone, e-mail e horário de funcionamento da unidade responsável pelo SIC." },
+      { id:"12.3", text:"Há possibilidade de envio de pedidos de informação de forma eletrônica (e-SIC)?", class:"obrigatorio", items:["disponibilidade"], desc:"Formulário eletrônico para pedido de acesso à informação. Aceita plataforma Fala.BR com link direto." },
+      { id:"12.4", text:"A solicitação por e-SIC é simples (sem documentos, assinatura reconhecida, declaração)?", class:"obrigatorio", items:["disponibilidade"], desc:"Vedada exigência de documentos, assinatura reconhecida, declaração de responsabilidade ou maioridade." },
+      { id:"12.5", text:"Divulga instrumento normativo local que regulamente a LAI?", class:"obrigatorio", items:["disponibilidade"], desc:"Ato normativo local (legal ou infralegal) que regulamenta a Lei nº 12.527/2011, em local visível associado à transparência." },
+      { id:"12.6", text:"Divulga prazos de resposta, autoridades competentes e procedimento recursal no e-SIC?", class:"recomendado", items:["disponibilidade"], desc:"Prazos de resposta (incluindo recursal), autoridades competentes e procedimento para pedido e recurso, de forma destacada." },
+      { id:"12.7", text:"Divulga relatório anual estatístico de pedidos (recebidos, atendidos, indeferidos e perfil)?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Relatório com quantidade de pedidos recebidos, atendidos e indeferidos, e informações genéricas sobre os solicitantes." },
+      { id:"12.8", text:"Divulga lista de documentos classificados por grau de sigilo?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Assunto, categoria (ultrassecreto/secreto/reservado), dispositivo legal e prazo. Se não houver, informar expressamente." },
+      { id:"12.9", text:"Divulga lista de informações desclassificadas nos últimos 12 meses?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Informações antes sigilosas que passaram a ficar disponíveis. Se não houver, informar expressamente." },
+    ]
+  },
+  {
+    id: 13, code: "dim-13", title: "Acessibilidade",
+    criteria: [
+      { id:"13.1", text:"O site e o portal contêm símbolo de acessibilidade em destaque?", class:"obrigatorio", items:["disponibilidade"], desc:"Símbolo de acessibilidade em destaque no site oficial e no portal de transparência." },
+      { id:"13.2", text:"O site e portal contêm exibição do 'caminho' de páginas (breadcrumb)?", class:"obrigatorio", items:["disponibilidade"], desc:"Exibição do caminho de páginas percorridas pelo usuário (breadcrumb navigation)." },
+      { id:"13.3", text:"O site e portal contêm opção de alto contraste?", class:"obrigatorio", items:["disponibilidade"], desc:"Opção de alto contraste para pessoas com baixa visão, invertendo o plano de cores." },
+      { id:"13.4", text:"O site e portal contêm ferramenta de redimensionamento de texto?", class:"obrigatorio", items:["disponibilidade"], desc:"Ferramenta que permite aumentar/reduzir o tamanho do texto (zoom de página)." },
+      { id:"13.5", text:"Contém mapa do site institucional?", class:"recomendado", items:["disponibilidade"], desc:"Mapa do site, geralmente no rodapé da página principal." },
+    ]
+  },
+  {
+    id: 14, code: "dim-14", title: "Ouvidorias",
+    criteria: [
+      { id:"14.1", text:"Há informações sobre o atendimento presencial da Ouvidoria (endereço, telefone, horário)?", class:"obrigatorio", items:["disponibilidade"], desc:"Endereço, telefone e horário de funcionamento da Ouvidoria no portal." },
+      { id:"14.2", text:"Há canal eletrônico de acesso/interação com a ouvidoria?", class:"obrigatorio", items:["disponibilidade"], desc:"Canal eletrônico para Sugestão, Elogio, Solicitação, Reclamação e Denúncia (diferente do e-SIC)." },
+      { id:"14.3", text:"Divulga Carta de Serviços ao Usuário?", class:"obrigatorio", items:["disponibilidade"], desc:"Carta de Serviços com: serviços oferecidos, requisitos, etapas, prazo máximo, forma de prestação e canais de manifestação." },
+    ]
+  },
+  {
+    id: 15, code: "dim-15", title: "LGPD e Governo Digital",
+    criteria: [
+      { id:"15.1", text:"Identifica o encarregado pelo tratamento de dados pessoais e canal de comunicação?", class:"obrigatorio", items:["disponibilidade"], desc:"Nome do encarregado/responsável pelo tratamento de dados pessoais e canal de comunicação (telefone e/ou e-mail)." },
+      { id:"15.2", text:"Publica Política de Privacidade e Proteção de Dados?", class:"recomendado", items:["disponibilidade"], desc:"Política de Privacidade e Proteção de Dados adotada pelo Poder ou órgão." },
+      { id:"15.3", text:"Possibilita acesso a serviços públicos por meio digital sem necessidade de solicitação presencial?", class:"obrigatorio", items:["disponibilidade"], desc:"Para Defensoria: agendamento de horários para atendimento digital, entre outros serviços." },
+      { id:"15.4", text:"Possibilita acesso automatizado em dados abertos e a página contém regras de utilização?", class:"obrigatorio", items:["disponibilidade"], desc:"Pelo menos um caso de dados legível por máquina em formato aberto, com regras de utilização na página." },
+      { id:"15.5", text:"Regulamenta a Lei Federal nº 14.129/2021 (Governo Digital) e divulga a normativa?", class:"recomendado", items:["disponibilidade"], desc:"Regulamentação local da Lei 14.129/2021 disponível em local de fácil acesso." },
+      { id:"15.6", text:"Realiza e divulga resultados de pesquisas de satisfação?", class:"obrigatorio", items:["disponibilidade"], desc:"Resultados de pesquisas de satisfação aplicadas regularmente (anual, semestral ou por interação)." },
+    ]
+  },
+];
+
+const DIM_ESPECIFICA = {
+  id: 24, code: "dim-24", title: "24. Atividades Finalísticas — Defensoria",
+  criteria: [
+    { id:"24.1", text:"Divulga a composição da Casa?", class:"recomendado", items:["disponibilidade"], desc:"Lista dos membros com indicação de onde atuam e funções desempenhadas. Boa prática: resumo do currículo." },
+    { id:"24.2", text:"Disponibiliza material informativo (cartilhas, requisitos, documentos para atendimento)?", class:"recomendado", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Cartilhas/boletins sobre direitos dos cidadãos, requisitos para atendimento e documentos exigidos. Atualidade: ano da pesquisa." },
+    { id:"24.3", text:"Disponibiliza informações sobre o atendimento (requisitos, documentos, agendamento)?", class:"recomendado", items:["disponibilidade"], desc:"Informações sobre requisitos e documentos para atendimento pela Defensoria, e procedimento para agendamento." },
+  ]
+};
+
+// Map items label
+const ITEM_LABELS = {
+  disponibilidade: "Disponibilidade (30%)",
+  atualidade: "Atualidade (30%)",
+  serie_historica: "Série Histórica (20%)",
+  gravacao: "Gravação de Relatórios (10%)",
+  filtro: "Filtro de Pesquisa (10%)",
+};
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const STORAGE_KEY = "pntp_defensoria_v2";
+let state = loadState();
+
+function loadState() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    return s ? JSON.parse(s) : { criterios: {}, lastSave: null };
+  } catch(e) { return { criterios: {}, lastSave: null }; }
+}
+
+function saveState() {
+  state.lastSave = new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateLastSave();
+}
+
+function getCriterio(id) {
+  if (!state.criterios[id]) {
+    state.criterios[id] = { status: "pendente", url: "", notas: "" };
+  }
+  return state.criterios[id];
+}
+
+// ═══════════════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════════════
+function getAllCriteria() {
+  const all = [];
+  DIMENSIONS.forEach(d => d.criteria.forEach(c => all.push(c)));
+  DIM_ESPECIFICA.criteria.forEach(c => all.push(c));
+  return all;
+}
+
+function calcStats() {
+  const all = getAllCriteria();
+  const total = all.length;
+  let atende = 0, nao = 0, verificar = 0, pendente = 0;
+  all.forEach(c => {
+    const s = getCriterio(c.id).status;
+    if (s === "atende") atende++;
+    else if (s === "nao_atende") nao++;
+    else if (s === "a_verificar") verificar++;
+    else pendente++;
+  });
+  const essencial = all.filter(c => c.class === "essencial");
+  const atendeEss = essencial.filter(c => getCriterio(c.id).status === "atende").length;
+  return { total, atende, nao, verificar, pendente, essencial: essencial.length, atendeEss };
+}
+
+function calcDimStats(dim) {
+  let atende = 0, nao = 0, verificar = 0, pendente = 0;
+  dim.criteria.forEach(c => {
+    const s = getCriterio(c.id).status;
+    if (s === "atende") atende++;
+    else if (s === "nao_atende") nao++;
+    else if (s === "a_verificar") verificar++;
+    else pendente++;
+  });
+  return { atende, nao, verificar, pendente, total: dim.criteria.length };
+}
+
+// ═══════════════════════════════════════════════════════
+// VIEW MANAGER
+// ═══════════════════════════════════════════════════════
+let currentView = "dashboard";
+
+function showView(viewId, navEl) {
+  currentView = viewId;
+  document.querySelectorAll('#mainContent > div').forEach(d => d.style.display = 'none');
+
+  let el = document.getElementById('view-' + viewId);
+  if (!el) {
+    el = buildDimView(viewId);
+  }
+  el.style.display = 'block';
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+
+  if (viewId === 'dashboard') renderDashboard();
+  else renderDimView(viewId);
+}
+
+function showViewByCode(code, navEl) {
+  showView(code, navEl);
+}
+
+// ═══════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════
+function renderDashboard() {
+  const s = calcStats();
+  const pct = s.total ? Math.round((s.atende / s.total) * 100) : 0;
+
+  const grid = document.getElementById('statsGrid');
+  grid.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Progresso Geral</div>
+      <div class="stat-value" style="color:var(--accent)">${pct}%</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%;background:var(--accent)"></div></div>
+      <div class="stat-sub">${s.atende} de ${s.total} critérios</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">✅ Atende</div>
+      <div class="stat-value" style="color:var(--green)">${s.atende}</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.atende/s.total*100):0}%;background:var(--green)"></div></div>
+      <div class="stat-sub">${s.total ? Math.round(s.atende/s.total*100) : 0}% do total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">❌ Não Atende</div>
+      <div class="stat-value" style="color:var(--red)">${s.nao}</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.nao/s.total*100):0}%;background:var(--red)"></div></div>
+      <div class="stat-sub">${s.total ? Math.round(s.nao/s.total*100) : 0}% do total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🔍 A Verificar</div>
+      <div class="stat-value" style="color:var(--yellow)">${s.verificar}</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.verificar/s.total*100):0}%;background:var(--yellow)"></div></div>
+      <div class="stat-sub">${s.total ? Math.round(s.verificar/s.total*100) : 0}% do total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">⏳ Pendente</div>
+      <div class="stat-value" style="color:var(--muted)">${s.pendente}</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.pendente/s.total*100):0}%;background:var(--muted)"></div></div>
+      <div class="stat-sub">${s.total ? Math.round(s.pendente/s.total*100) : 0}% do total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">⭐ Critérios Essenciais</div>
+      <div class="stat-value" style="color:var(--essen)">${s.atendeEss}/${s.essencial}</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.essencial?Math.round(s.atendeEss/s.essencial*100):0}%;background:var(--essen)"></div></div>
+      <div class="stat-sub">${s.essencial ? Math.round(s.atendeEss/s.essencial*100) : 0}% atendidos</div>
+    </div>
+  `;
+
+  const dimGrid = document.getElementById('dimGrid');
+  const allDims = [...DIMENSIONS, DIM_ESPECIFICA];
+  dimGrid.innerHTML = allDims.map(dim => {
+    const ds = calcDimStats(dim);
+    const dpct = ds.total ? Math.round(ds.atende / ds.total * 100) : 0;
+    const navEl = `document.querySelector('[onclick*="${dim.code}"]')`;
+    return `
+      <div class="dim-card" onclick="showView('${dim.code}', document.querySelector('[onclick*=\\'${dim.code}\\']'))">
+        <div class="dim-card-head">
+          <div class="dim-card-title">${dim.title || dim.id + '. ' + dim.title}</div>
+          <div class="dim-card-num">${ds.atende}/${ds.total}</div>
+        </div>
+        <div class="progress-bar-wrap" style="margin-bottom:8px"><div class="progress-bar" style="width:${dpct}%;background:${dpct>70?'var(--green)':dpct>30?'var(--yellow)':'var(--red)'}"></div></div>
+        <div class="dim-mini-bars">
+          ${Array(ds.total).fill(0).map((_,i) => {
+            const c = dim.criteria[i];
+            const s2 = c ? getCriterio(c.id).status : 'pendente';
+            const col = s2==='atende'?'var(--green)':s2==='nao_atende'?'var(--red)':s2==='a_verificar'?'var(--yellow)':'var(--border)';
+            return `<div class="dim-mini-bar"><div class="dim-mini-fill" style="background:${col};width:100%"></div></div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// DIMENSION VIEW
+// ═══════════════════════════════════════════════════════
+function buildDimView(code) {
+  const el = document.createElement('div');
+  el.id = 'view-' + code;
+  el.style.display = 'none';
+  document.getElementById('mainContent').appendChild(el);
+  return el;
+}
+
+let activeStatusFilter = "all";
+let activeClassFilter = "all";
+
+function renderDimView(code) {
+  const dim = code === 'dim-24' ? DIM_ESPECIFICA : DIMENSIONS.find(d => d.code === code);
+  if (!dim) return;
+
+  const el = document.getElementById('view-' + code);
+  const ds = calcDimStats(dim);
+  const search = document.getElementById('globalSearch').value.toLowerCase();
+
+  el.innerHTML = `
+    <div class="criteria-header">
+      <div>
+        <div class="criteria-title">${dim.title}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">${ds.atende} atendidos · ${ds.nao} não atendidos · ${ds.verificar} a verificar · ${ds.pendente} pendentes</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+        <div class="filters" id="filters-status-${code}">
+          <button class="filter-chip ${activeStatusFilter==='all'?'active':''}" data-type="status" data-val="all" onclick="setFilter('status','all','${code}')">Todos</button>
+          <button class="filter-chip ${activeStatusFilter==='atende'?'active':''}" data-type="status" data-val="atende" onclick="setFilter('status','atende','${code}')">✅ Atende</button>
+          <button class="filter-chip ${activeStatusFilter==='nao_atende'?'active':''}" data-type="status" data-val="nao_atende" onclick="setFilter('status','nao_atende','${code}')">❌ Não Atende</button>
+          <button class="filter-chip ${activeStatusFilter==='a_verificar'?'active':''}" data-type="status" data-val="a_verificar" onclick="setFilter('status','a_verificar','${code}')">🔍 A Verificar</button>
+          <button class="filter-chip ${activeStatusFilter==='pendente'?'active':''}" data-type="status" data-val="pendente" onclick="setFilter('status','pendente','${code}')">⏳ Pendente</button>
+        </div>
+        <div class="filters">
+          <button class="filter-chip ${activeClassFilter==='all'?'active':''}" data-val="all" onclick="setFilter('class','all','${code}')">Todas</button>
+          <button class="filter-chip ${activeClassFilter==='essencial'?'active':''}" data-val="essencial" onclick="setFilter('class','essencial','${code}')">⭐ Essencial</button>
+          <button class="filter-chip ${activeClassFilter==='obrigatorio'?'active':''}" data-val="obrigatorio" onclick="setFilter('class','obrigatorio','${code}')">🔷 Obrigatório</button>
+          <button class="filter-chip ${activeClassFilter==='recomendado'?'active':''}" data-val="recomendado" onclick="setFilter('class','recomendado','${code}')">💜 Recomendado</button>
+        </div>
+      </div>
+    </div>
+    <div class="counter-bar">
+      <div class="counter-item"><div class="counter-dot" style="background:var(--green)"></div>${ds.atende} Atende</div>
+      <div class="counter-item"><div class="counter-dot" style="background:var(--red)"></div>${ds.nao} Não Atende</div>
+      <div class="counter-item"><div class="counter-dot" style="background:var(--yellow)"></div>${ds.verificar} A Verificar</div>
+      <div class="counter-item"><div class="counter-dot" style="background:var(--muted)"></div>${ds.pendente} Pendente</div>
+      <div style="margin-left:auto;font-size:11px;color:var(--muted)">${Math.round(ds.atende/ds.total*100)}% atendido</div>
+    </div>
+    <div id="criteria-list-${code}">
+      ${renderCriteriaList(dim.criteria, code)}
+    </div>
+  `;
+}
+
+function renderCriteriaList(criteria, code) {
+  const search = document.getElementById('globalSearch').value.toLowerCase();
+  const filtered = criteria.filter(c => {
+    const st = getCriterio(c.id).status;
+    const statusOk = activeStatusFilter === 'all' || st === activeStatusFilter;
+    const classOk = activeClassFilter === 'all' || c.class === activeClassFilter;
+    const searchOk = !search || c.text.toLowerCase().includes(search) || c.id.includes(search);
+    return statusOk && classOk && searchOk;
+  });
+
+  if (!filtered.length) return `<div class="empty-state"><div class="icon">🔍</div>Nenhum critério encontrado com os filtros aplicados.</div>`;
+
+  return filtered.map(c => renderCriterionCard(c, code)).join('');
+}
+
+function renderCriterionCard(c, dimCode) {
+  const cr = getCriterio(c.id);
+  const st = cr.status;
+  const statusLabel = { atende:'✅ Atende', nao_atende:'❌ Não Atende', a_verificar:'🔍 A Verificar', pendente:'⏳ Pendente' };
+  const statusClass = { atende:'s-atende', nao_atende:'s-nao_atende', a_verificar:'s-a_verificar', pendente:'s-pendente' };
+  const badgeClass = { essencial:'badge-essencial', obrigatorio:'badge-obrigatorio', recomendado:'badge-recomendado' };
+  const badgeLabel = { essencial:'Essencial', obrigatorio:'Obrigatório', recomendado:'Recomendado' };
+
+  const itemChips = c.items.map(i => `<span class="item-chip">${ITEM_LABELS[i] || i}</span>`).join('');
+
+  return `
+    <div class="criterion-card status-${st}" id="card-${c.id.replace('.','_')}">
+      <div class="criterion-head" onclick="toggleCard('${c.id.replace('.','_')}')">
+        <div class="criterion-id">${c.id}</div>
+        <div class="criterion-text">${c.text}</div>
+        <div class="criterion-badges">
+          <span class="badge ${badgeClass[c.class]}">${badgeLabel[c.class]}</span>
+          <button class="status-btn ${statusClass[st]}" onclick="event.stopPropagation();quickStatus('${c.id}','${dimCode}')">${statusLabel[st]}</button>
+        </div>
+        <span class="expand-icon">▶</span>
+      </div>
+      <div class="criterion-body" id="body-${c.id.replace('.','_')}">
+        <div class="description-box">📋 ${c.desc}</div>
+        <div class="items-verify">${itemChips}</div>
+        <div class="body-grid" style="margin-top:14px">
+          <div>
+            <div class="field-label">Status</div>
+            <div class="status-radio-group">
+              <button class="status-radio ${st==='atende'?'sel-atende':''}" onclick="setStatus('${c.id}','atende','${dimCode}')">✅ Atende</button>
+              <button class="status-radio ${st==='nao_atende'?'sel-nao_atende':''}" onclick="setStatus('${c.id}','nao_atende','${dimCode}')">❌ Não Atende</button>
+              <button class="status-radio ${st==='a_verificar'?'sel-a_verificar':''}" onclick="setStatus('${c.id}','a_verificar','${dimCode}')">🔍 A Verificar</button>
+              <button class="status-radio ${st==='pendente'?'sel-pendente':''}" onclick="setStatus('${c.id}','pendente','${dimCode}')">⏳ Pendente</button>
+            </div>
+          </div>
+          <div>
+            <div class="field-label">URL de Evidência</div>
+            <input class="field-input" type="url" placeholder="https://…" value="${cr.url || ''}"
+              onchange="updateField('${c.id}','url',this.value)" oninput="updateField('${c.id}','url',this.value)">
+          </div>
+        </div>
+        <div class="body-grid full" style="margin-top:10px">
+          <div>
+            <div class="field-label">Notas / Observações</div>
+            <textarea class="field-input" placeholder="Descreva pendências, observações ou próximos passos…" 
+              onchange="updateField('${c.id}','notas',this.value)" oninput="updateField('${c.id}','notas',this.value)">${cr.notas || ''}</textarea>
+          </div>
+        </div>
+        ${cr.url ? `<div style="margin-top:8px"><a href="${cr.url}" target="_blank" style="font-size:11px;color:var(--accent);text-decoration:none">🔗 Abrir evidência →</a></div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('card-' + id);
+  card.classList.toggle('open');
+}
+
+function quickStatus(id, dimCode) {
+  const cr = getCriterio(id);
+  const cycle = ['pendente','a_verificar','atende','nao_atende'];
+  const idx = cycle.indexOf(cr.status);
+  cr.status = cycle[(idx + 1) % cycle.length];
+  saveState();
+  renderDimView(dimCode);
+  updateNavCounts();
+  showToast(`Critério ${id}: ${cr.status.replace('_',' ')}`, 'ok');
+}
+
+function setStatus(id, status, dimCode) {
+  getCriterio(id).status = status;
+  saveState();
+  renderDimView(dimCode);
+  updateNavCounts();
+  renderDashboard();
+}
+
+function updateField(id, field, value) {
+  getCriterio(id)[field] = value;
+  saveState();
+}
+
+function setFilter(type, val, dimCode) {
+  if (type === 'status') activeStatusFilter = val;
+  else activeClassFilter = val;
+  renderDimView(dimCode);
+}
+
+function applyFilters() {
+  if (currentView !== 'dashboard') {
+    renderDimView(currentView);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION SETUP
+// ═══════════════════════════════════════════════════════
+function buildNav() {
+  const navDims = document.getElementById('nav-dims');
+  navDims.innerHTML = DIMENSIONS.map(dim => {
+    const ds = calcDimStats(dim);
+    const pct = ds.total ? Math.round(ds.atende/ds.total*100) : 0;
+    const col = pct > 70 ? 'var(--green)' : pct > 30 ? 'var(--yellow)' : 'var(--border)';
+    return `
+      <div class="nav-item" id="nav-${dim.code}" onclick="showView('${dim.code}', this)">
+        <span class="dot" style="background:${col}"></span>
+        <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">${dim.id}. ${dim.title.split(' ').slice(0,3).join(' ')}</span>
+        <span class="count" id="cnt-${dim.code}">${ds.atende}/${ds.total}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateNavCounts() {
+  DIMENSIONS.forEach(dim => {
+    const ds = calcDimStats(dim);
+    const el = document.getElementById('cnt-' + dim.code);
+    if (el) el.textContent = `${ds.atende}/${ds.total}`;
+    const nav = document.getElementById('nav-' + dim.code);
+    if (nav) {
+      const dot = nav.querySelector('.dot');
+      const pct = ds.total ? Math.round(ds.atende/ds.total*100) : 0;
+      if (dot) dot.style.background = pct > 70 ? 'var(--green)' : pct > 30 ? 'var(--yellow)' : 'var(--border)';
+    }
+  });
+  const ds24 = calcDimStats(DIM_ESPECIFICA);
+  const el24 = document.getElementById('cnt-24');
+  if (el24) el24.textContent = `${ds24.atende}/${ds24.total}`;
+}
+
+// ═══════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════
+function exportData() {
+  const all = getAllCriteria();
+  const rows = [['ID','Critério','Classificação','Status','URL','Notas','Itens de Verificação']];
+  all.forEach(c => {
+    const cr = getCriterio(c.id);
+    rows.push([c.id, `"${c.text.replace(/"/g,'""')}"`, c.class, cr.status, cr.url || '', `"${(cr.notas||'').replace(/"/g,'""')}"`, c.items.join(';')]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pntp_defensoria_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV exportado com sucesso!', 'ok');
+}
+
+function openImport() {
+  document.getElementById('importModal').classList.add('open');
+}
+function closeImport() {
+  document.getElementById('importModal').classList.remove('open');
+}
+function doImport() {
+  try {
+    const data = JSON.parse(document.getElementById('importText').value);
+    if (data.criterios) {
+      state = data;
+      saveState();
+      location.reload();
+    } else {
+      showToast('Formato inválido!', 'warn');
+    }
+  } catch(e) {
+    showToast('JSON inválido!', 'warn');
+  }
+}
+
+function confirmReset() {
+  if (confirm('Tem certeza? Todos os dados serão apagados.')) {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function updateLastSave() {
+  const el = document.getElementById('lastSave');
+  if (el && state.lastSave) {
+    const d = new Date(state.lastSave);
+    el.textContent = `Salvo ${d.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'})}`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+function init() {
+  buildNav();
+  updateNavCounts();
+  renderDashboard();
+  updateLastSave();
+
+  // close modal on overlay click
+  document.getElementById('importModal').addEventListener('click', function(e) {
+    if (e.target === this) closeImport();
+  });
+}
+
+init();
+</script>
+</body>
+</html>
