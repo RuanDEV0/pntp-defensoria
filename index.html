@@ -34,7 +34,6 @@
     min-height: 100vh;
   }
 
-  /* ── TOP BAR ─────────────────────────────── */
   header {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
@@ -88,10 +87,8 @@
   .btn-danger { color: var(--red); border-color: #3a2020; }
   .btn-danger:hover { background: #3a2020; }
 
-  /* ── LAYOUT ────────────────────────────────── */
   .layout { display: flex; height: calc(100vh - 56px); }
 
-  /* ── SIDEBAR ─────────────────────────────── */
   .sidebar {
     width: 220px;
     min-width: 220px;
@@ -136,11 +133,8 @@
     color: var(--muted);
   }
 
-  /* ── MAIN ────────────────────────────────── */
   .main { flex: 1; overflow-y: auto; padding: 24px; }
 
-  /* ── DASHBOARD ─────────────────────────── */
-  #view-dashboard { }
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -170,7 +164,6 @@
     transition: width .4s ease;
   }
 
-  /* ── DIMENSION CARDS (dashboard) ─────────── */
   .dim-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -193,7 +186,6 @@
   .dim-mini-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
   .dim-mini-fill { height: 100%; border-radius: 2px; }
 
-  /* ── CRITERIA VIEW ────────────────────────── */
   .criteria-header {
     display: flex;
     align-items: center;
@@ -244,7 +236,6 @@
   .search-input:focus { border-color: var(--accent); }
   .search-input::placeholder { color: var(--muted); }
 
-  /* ── CRITERION CARD ─────────────────────── */
   .criterion-card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -375,22 +366,6 @@
   .status-radio.sel-a_verificar { background: rgba(245,184,0,.15); border-color: var(--yellow); color: var(--yellow); }
   .status-radio.sel-pendente { background: var(--border); border-color: var(--muted); color: var(--text); }
 
-  .items-verify {
-    margin-top: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .item-chip {
-    font-size: 9px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    background: rgba(79,142,247,.08);
-    border: 1px solid rgba(79,142,247,.2);
-    color: var(--accent);
-    letter-spacing: .04em;
-  }
-
   .description-box {
     margin-top: 10px;
     padding: 10px 12px;
@@ -404,7 +379,6 @@
     overflow-y: auto;
   }
 
-  /* ── TOAST ─────────────────────────────── */
   .toast {
     position: fixed;
     bottom: 24px;
@@ -424,7 +398,6 @@
   .toast.ok { border-color: var(--green); color: var(--green); }
   .toast.warn { border-color: var(--yellow); color: var(--yellow); }
 
-  /* ── MODAL ─────────────────────────────── */
   .modal-overlay {
     position: fixed; inset: 0;
     background: rgba(0,0,0,.7);
@@ -459,7 +432,6 @@
   }
   .modal-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
 
-  /* ── SECTION HEADER ─────────────────────── */
   .section-title {
     font-family: 'Syne', sans-serif;
     font-size: 16px;
@@ -478,7 +450,6 @@
 
   .view-hidden { display: none !important; }
 
-  /* scrollbar */
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
@@ -511,7 +482,6 @@
 </head>
 <body>
 
-<!-- HEADER -->
 <header>
   <div class="logo">
     <span>PNTP</span>
@@ -519,6 +489,9 @@
     <span style="color:var(--muted); font-weight:400; font-size:12px;">Auditoria de Transparência</span>
   </div>
   <div class="header-actions">
+    <div id="global-index" style="font-weight:bold; color:var(--text); margin-right:20px; display:flex; align-items:center; gap:8px;">
+      Índice Global: <span id="global-index-val" style="font-size:18px; color:var(--accent);">0%</span>
+    </div>
     <input class="search-input" id="globalSearch" placeholder="🔍  Buscar critério…" oninput="applyFilters()">
     <button class="btn" onclick="openImport()">Importar</button>
     <button class="btn btn-primary" onclick="exportData()">Exportar CSV</button>
@@ -527,7 +500,6 @@
 </header>
 
 <div class="layout">
-  <!-- SIDEBAR -->
   <nav class="sidebar">
     <div class="sidebar-section">
       <div class="sidebar-label">Visão Geral</div>
@@ -550,29 +522,21 @@
     </div>
   </nav>
 
-  <!-- MAIN -->
   <main class="main" id="mainContent">
-
-    <!-- DASHBOARD -->
     <div id="view-dashboard">
       <div class="section-title" style="margin-bottom:20px">
         Dashboard
         <span class="num" id="lastSave"></span>
       </div>
-
       <div class="stats-grid" id="statsGrid"></div>
-
       <div class="section-title">Progresso por Dimensão</div>
       <div class="dim-grid" id="dimGrid"></div>
     </div>
-
   </main>
 </div>
 
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
-<!-- IMPORT MODAL -->
 <div class="modal-overlay" id="importModal">
   <div class="modal">
     <h2>Importar Dados</h2>
@@ -587,9 +551,6 @@
 </div>
 
 <script>
-// ═══════════════════════════════════════════════════════
-// DATA — Critérios Defensoria Pública
-// ═══════════════════════════════════════════════════════
 const DIMENSIONS = [
   {
     id: 1, code: "dim-1", title: "Informações Prioritárias",
@@ -749,7 +710,6 @@ const DIM_ESPECIFICA = {
   ]
 };
 
-// Map items label
 const ITEM_LABELS = {
   disponibilidade: "Disponibilidade (30%)",
   atualidade: "Atualidade (30%)",
@@ -758,9 +718,14 @@ const ITEM_LABELS = {
   filtro: "Filtro de Pesquisa (10%)",
 };
 
-// ═══════════════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════════════
+const ITEM_WEIGHTS = {
+  disponibilidade: 30,
+  atualidade: 30,
+  serie_historica: 20,
+  gravacao: 10,
+  filtro: 10,
+};
+
 const STORAGE_KEY = "pntp_defensoria_v2";
 let state = loadState();
 
@@ -779,19 +744,58 @@ function saveState() {
 
 function getCriterio(id) {
   if (!state.criterios[id]) {
-    state.criterios[id] = { status: "pendente", url: "", notas: "" };
+    state.criterios[id] = { status: "pendente", url: "", notas: "", itemsStatus: {} };
+  }
+  if (!state.criterios[id].itemsStatus) {
+    state.criterios[id].itemsStatus = {};
   }
   return state.criterios[id];
 }
 
-// ═══════════════════════════════════════════════════════
-// STATS
-// ═══════════════════════════════════════════════════════
 function getAllCriteria() {
   const all = [];
   DIMENSIONS.forEach(d => d.criteria.forEach(c => all.push(c)));
   DIM_ESPECIFICA.criteria.forEach(c => all.push(c));
   return all;
+}
+
+function calcItemPercentage(c) {
+  const cr = getCriterio(c.id);
+  if (!c.items || c.items.length === 0) return 0;
+
+  let totalWeight = 0;
+  let earnedWeight = 0;
+
+  c.items.forEach(i => {
+    const w = ITEM_WEIGHTS[i] || 0;
+    totalWeight += w;
+    if (cr.itemsStatus[i] === 'atende') {
+      earnedWeight += w;
+    }
+  });
+
+  return totalWeight === 0 ? 0 : Math.round((earnedWeight / totalWeight) * 100);
+}
+
+function calcIndiceTransparencia() {
+  const all = getAllCriteria();
+  if (all.length === 0) return 0;
+  
+  let totalPct = 0;
+  all.forEach(c => {
+    totalPct += calcItemPercentage(c);
+  });
+  
+  return Math.round(totalPct / all.length);
+}
+
+function updateGlobalIndex() {
+  const idx = calcIndiceTransparencia();
+  const el = document.getElementById('global-index-val');
+  if(el) {
+    el.textContent = `${idx}%`;
+    el.style.color = idx >= 75 ? 'var(--green)' : idx >= 50 ? 'var(--yellow)' : 'var(--red)';
+  }
 }
 
 function calcStats() {
@@ -822,9 +826,6 @@ function calcDimStats(dim) {
   return { atende, nao, verificar, pendente, total: dim.criteria.length };
 }
 
-// ═══════════════════════════════════════════════════════
-// VIEW MANAGER
-// ═══════════════════════════════════════════════════════
 let currentView = "dashboard";
 
 function showView(viewId, navEl) {
@@ -848,23 +849,21 @@ function showViewByCode(code, navEl) {
   showView(code, navEl);
 }
 
-// ═══════════════════════════════════════════════════════
-// DASHBOARD
-// ═══════════════════════════════════════════════════════
 function renderDashboard() {
   const s = calcStats();
   const pct = s.total ? Math.round((s.atende / s.total) * 100) : 0;
+  const idx = calcIndiceTransparencia();
 
   const grid = document.getElementById('statsGrid');
   grid.innerHTML = `
     <div class="stat-card">
-      <div class="stat-label">Progresso Geral</div>
-      <div class="stat-value" style="color:var(--accent)">${pct}%</div>
-      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%;background:var(--accent)"></div></div>
-      <div class="stat-sub">${s.atende} de ${s.total} critérios</div>
+      <div class="stat-label">Índice de Transparência</div>
+      <div class="stat-value" style="color:${idx >= 75 ? 'var(--green)' : idx >= 50 ? 'var(--yellow)' : 'var(--red)'}">${idx}%</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${idx}%;background:${idx >= 75 ? 'var(--green)' : idx >= 50 ? 'var(--yellow)' : 'var(--red)'}"></div></div>
+      <div class="stat-sub">Média dos percentuais</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">✅ Atende</div>
+      <div class="stat-label">✅ Atende (Critério)</div>
       <div class="stat-value" style="color:var(--green)">${s.atende}</div>
       <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.atende/s.total*100):0}%;background:var(--green)"></div></div>
       <div class="stat-sub">${s.total ? Math.round(s.atende/s.total*100) : 0}% do total</div>
@@ -900,9 +899,8 @@ function renderDashboard() {
   dimGrid.innerHTML = allDims.map(dim => {
     const ds = calcDimStats(dim);
     const dpct = ds.total ? Math.round(ds.atende / ds.total * 100) : 0;
-    const navEl = `document.querySelector('[onclick*="${dim.code}"]')`;
     return `
-      <div class="dim-card" onclick="showView('${dim.code}', document.querySelector('[onclick*=\\'${dim.code}\\']'))">
+      <div class="dim-card" onclick="showView('${dim.code}', document.querySelector('#nav-${dim.code}'))">
         <div class="dim-card-head">
           <div class="dim-card-title">${dim.title || dim.id + '. ' + dim.title}</div>
           <div class="dim-card-num">${ds.atende}/${ds.total}</div>
@@ -921,9 +919,6 @@ function renderDashboard() {
   }).join('');
 }
 
-// ═══════════════════════════════════════════════════════
-// DIMENSION VIEW
-// ═══════════════════════════════════════════════════════
 function buildDimView(code) {
   const el = document.createElement('div');
   el.id = 'view-' + code;
@@ -941,7 +936,6 @@ function renderDimView(code) {
 
   const el = document.getElementById('view-' + code);
   const ds = calcDimStats(dim);
-  const search = document.getElementById('globalSearch').value.toLowerCase();
 
   el.innerHTML = `
     <div class="criteria-header">
@@ -970,7 +964,7 @@ function renderDimView(code) {
       <div class="counter-item"><div class="counter-dot" style="background:var(--red)"></div>${ds.nao} Não Atende</div>
       <div class="counter-item"><div class="counter-dot" style="background:var(--yellow)"></div>${ds.verificar} A Verificar</div>
       <div class="counter-item"><div class="counter-dot" style="background:var(--muted)"></div>${ds.pendente} Pendente</div>
-      <div style="margin-left:auto;font-size:11px;color:var(--muted)">${Math.round(ds.atende/ds.total*100)}% atendido</div>
+      <div style="margin-left:auto;font-size:11px;color:var(--muted)">${Math.round(ds.atende/ds.total*100)}% atendido (Critérios)</div>
     </div>
     <div id="criteria-list-${code}">
       ${renderCriteriaList(dim.criteria, code)}
@@ -1001,7 +995,21 @@ function renderCriterionCard(c, dimCode) {
   const badgeClass = { essencial:'badge-essencial', obrigatorio:'badge-obrigatorio', recomendado:'badge-recomendado' };
   const badgeLabel = { essencial:'Essencial', obrigatorio:'Obrigatório', recomendado:'Recomendado' };
 
-  const itemChips = c.items.map(i => `<span class="item-chip">${ITEM_LABELS[i] || i}</span>`).join('');
+  const pct = calcItemPercentage(c);
+  const pctColor = pct >= 70 ? 'var(--green)' : pct >= 30 ? 'var(--yellow)' : 'var(--red)';
+
+  const dynamicItemsHTML = c.items.map(i => {
+    const s = cr.itemsStatus[i] || 'pendente';
+    return `
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; border-bottom:1px dashed var(--border); padding-bottom:4px;">
+        <span style="font-size:10px; color:var(--text-dim)">${ITEM_LABELS[i] || i}</span>
+        <div class="status-radio-group" style="margin-top:0; gap:4px;">
+          <button class="status-radio ${s==='atende'?'sel-atende':''}" style="padding:3px 8px; font-size:9px;" onclick="event.stopPropagation(); setItemStatus('${c.id}','${i}','atende','${dimCode}')">✅ Atende</button>
+          <button class="status-radio ${s==='nao_atende'?'sel-nao_atende':''}" style="padding:3px 8px; font-size:9px;" onclick="event.stopPropagation(); setItemStatus('${c.id}','${i}','nao_atende','${dimCode}')">❌ Não Atende</button>
+        </div>
+      </div>
+    `;
+  }).join('');
 
   return `
     <div class="criterion-card status-${st}" id="card-${c.id.replace('.','_')}">
@@ -1016,10 +1024,18 @@ function renderCriterionCard(c, dimCode) {
       </div>
       <div class="criterion-body" id="body-${c.id.replace('.','_')}">
         <div class="description-box">📋 ${c.desc}</div>
-        <div class="items-verify">${itemChips}</div>
+        
+        <div class="items-verify" style="display:block; background:rgba(0,0,0,0.2); padding:10px; border-radius:8px; border:1px solid var(--border); margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <span style="font-size:10px; text-transform:uppercase; color:var(--muted); font-weight:bold; letter-spacing:0.05em;">Avaliação por Quesitos</span>
+            <span style="font-size:11px; font-weight:bold; color:${pctColor};">${pct}% Alcançado</span>
+          </div>
+          ${dynamicItemsHTML}
+        </div>
+
         <div class="body-grid" style="margin-top:14px">
           <div>
-            <div class="field-label">Status</div>
+            <div class="field-label">Status (Geral)</div>
             <div class="status-radio-group">
               <button class="status-radio ${st==='atende'?'sel-atende':''}" onclick="setStatus('${c.id}','atende','${dimCode}')">✅ Atende</button>
               <button class="status-radio ${st==='nao_atende'?'sel-nao_atende':''}" onclick="setStatus('${c.id}','nao_atende','${dimCode}')">❌ Não Atende</button>
@@ -1055,19 +1071,40 @@ function quickStatus(id, dimCode) {
   const cr = getCriterio(id);
   const cycle = ['pendente','a_verificar','atende','nao_atende'];
   const idx = cycle.indexOf(cr.status);
-  cr.status = cycle[(idx + 1) % cycle.length];
-  saveState();
-  renderDimView(dimCode);
-  updateNavCounts();
-  showToast(`Critério ${id}: ${cr.status.replace('_',' ')}`, 'ok');
+  const newStatus = cycle[(idx + 1) % cycle.length];
+  
+  setStatus(id, newStatus, dimCode);
+  showToast(`Critério ${id}: ${newStatus.replace('_',' ')}`, 'ok');
 }
 
 function setStatus(id, status, dimCode) {
-  getCriterio(id).status = status;
+  const cr = getCriterio(id);
+  cr.status = status;
+
+  const c = getAllCriteria().find(x => x.id === id);
+  if (c && c.items) {
+    c.items.forEach(i => {
+      if (status === 'atende') cr.itemsStatus[i] = 'atende';
+      else if (status === 'nao_atende') cr.itemsStatus[i] = 'nao_atende';
+    });
+  }
+
   saveState();
   renderDimView(dimCode);
   updateNavCounts();
-  renderDashboard();
+  updateGlobalIndex();
+}
+
+function setItemStatus(id, item, status, dimCode) {
+  const cr = getCriterio(id);
+  cr.itemsStatus[item] = status;
+  
+  saveState();
+  renderDimView(dimCode);
+  updateGlobalIndex();
+  
+  const cardEl = document.getElementById('card-' + id.replace('.', '_'));
+  if (cardEl) cardEl.classList.add('open');
 }
 
 function updateField(id, field, value) {
@@ -1087,9 +1124,6 @@ function applyFilters() {
   }
 }
 
-// ═══════════════════════════════════════════════════════
-// NAVIGATION SETUP
-// ═══════════════════════════════════════════════════════
 function buildNav() {
   const navDims = document.getElementById('nav-dims');
   navDims.innerHTML = DIMENSIONS.map(dim => {
@@ -1123,9 +1157,6 @@ function updateNavCounts() {
   if (el24) el24.textContent = `${ds24.atende}/${ds24.total}`;
 }
 
-// ═══════════════════════════════════════════════════════
-// EXPORT
-// ═══════════════════════════════════════════════════════
 function exportData() {
   const all = getAllCriteria();
   const rows = [['ID','Critério','Classificação','Status','URL','Notas','Itens de Verificação']];
@@ -1172,9 +1203,6 @@ function confirmReset() {
   }
 }
 
-// ═══════════════════════════════════════════════════════
-// UTILS
-// ═══════════════════════════════════════════════════════
 function showToast(msg, type='ok') {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -1190,16 +1218,13 @@ function updateLastSave() {
   }
 }
 
-// ═══════════════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════════════
 function init() {
   buildNav();
   updateNavCounts();
+  updateGlobalIndex();
   renderDashboard();
   updateLastSave();
 
-  // close modal on overlay click
   document.getElementById('importModal').addEventListener('click', function(e) {
     if (e.target === this) closeImport();
   });
