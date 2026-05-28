@@ -86,6 +86,8 @@
   .btn-primary:hover { background: #3a7de8; }
   .btn-danger { color: var(--red); border-color: #3a2020; }
   .btn-danger:hover { background: #3a2020; }
+  .btn-report { background: rgba(124,92,228,.15); color: var(--recom); border-color: var(--recom); }
+  .btn-report:hover { background: var(--recom); color: #fff; }
 
   .layout { display: flex; height: calc(100vh - 56px); }
 
@@ -341,7 +343,7 @@
   }
   .field-input:focus { border-color: var(--accent); }
   .field-input::placeholder { color: var(--muted); }
-  textarea.field-input { resize: vertical; min-height: 60px; }
+  textarea.field-input { resize: vertical; min-height: 120px; }
 
   .status-radio-group {
     display: flex;
@@ -710,14 +712,6 @@ const DIM_ESPECIFICA = {
   ]
 };
 
-const ITEM_LABELS = {
-  disponibilidade: "Disponibilidade (30%)",
-  atualidade: "Atualidade (30%)",
-  serie_historica: "Série Histórica (20%)",
-  gravacao: "Gravação de Relatórios (10%)",
-  filtro: "Filtro de Pesquisa (10%)",
-};
-
 const ITEM_WEIGHTS = {
   disponibilidade: 30,
   atualidade: 30,
@@ -762,6 +756,7 @@ function getAllCriteria() {
 function calcItemPercentage(c) {
   const cr = getCriterio(c.id);
   if (!c.items || c.items.length === 0) return 0;
+  if (c.items.includes("disponibilidade") && cr.itemsStatus["disponibilidade"] !== "atende") return 0;
 
   let totalWeight = 0;
   let earnedWeight = 0;
@@ -775,6 +770,45 @@ function calcItemPercentage(c) {
   });
 
   return totalWeight === 0 ? 0 : Math.round((earnedWeight / totalWeight) * 100);
+}
+
+function gerarRelatorio(id, dimCode) {
+  const c = getAllCriteria().find(x => x.id === id);
+  const cr = getCriterio(id);
+  const itemNames = { disponibilidade: "Disponibilidade", atualidade: "Atualidade", serie_historica: "Série Histórica", gravacao: "Gravação de Relatórios", filtro: "Filtro de Pesquisa" };
+  let reqList = c.items.map(i => itemNames[i]).join(', ').replace(/, ([^,]*)$/, ' e $1');
+  let blocked = c.items.includes('disponibilidade') && cr.itemsStatus['disponibilidade'] !== 'atende';
+  let atList = [];
+  let natList = [];
+  let calcMem = [];
+  let totalBase = c.items.reduce((acc, i) => acc + (ITEM_WEIGHTS[i] || 0), 0);
+
+  if (blocked) {
+    atList.push("Nenhum válido.");
+    natList.push("Disponibilidade (0%)");
+    calcMem.push('Como o item "Disponibilidade" falhou, a regra de bloqueio do PNTP determina que todo o critério recebe nota zero.');
+  } else {
+    c.items.forEach(i => {
+      let w = Math.round(((ITEM_WEIGHTS[i] || 0) / totalBase) * 100);
+      if (cr.itemsStatus[i] === 'atende') {
+        atList.push(`${itemNames[i]} (${w}%)`);
+        calcMem.push(`${w}% (${itemNames[i]})`);
+      } else {
+        natList.push(`${itemNames[i]} (0%)`);
+      }
+    });
+    if (atList.length === 0) atList.push("Nenhum válido.");
+    if (natList.length === 0) natList.push("Nenhum aplicável.");
+  }
+
+  let nota = calcItemPercentage(c);
+  let text = `Critério: ${c.id} - ${c.text}\nItens Exigidos pela Matriz: ${reqList}.\nItens Atendidos: ${atList.join(', ').replace(/, ([^,]*)$/, ' e $1')}\nItens Não Atendidos: ${natList.join(', ').replace(/, ([^,]*)$/, ' e $1')}\nMemória de Cálculo: ${blocked ? calcMem[0] : (calcMem.length > 0 ? calcMem.join(' + ') + ' = ' + nota + '%.' : '0%')}\nNota Final do Critério: ${nota}%`;
+
+  updateField(id, 'notas', text);
+  renderDimView(dimCode);
+  const cardEl = document.getElementById('card-' + id.replace('.', '_'));
+  if (cardEl) cardEl.classList.add('open');
+  showToast('Relatório gerado com sucesso!', 'ok');
 }
 
 function calcIndiceTransparencia() {
@@ -863,31 +897,31 @@ function renderDashboard() {
       <div class="stat-sub">Média dos percentuais</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">✅ Atende (Critério)</div>
+      <div class="stat-label"> Atende (Critério)</div>
       <div class="stat-value" style="color:var(--green)">${s.atende}</div>
       <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.atende/s.total*100):0}%;background:var(--green)"></div></div>
       <div class="stat-sub">${s.total ? Math.round(s.atende/s.total*100) : 0}% do total</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">❌ Não Atende</div>
+      <div class="stat-label"> Não Atende</div>
       <div class="stat-value" style="color:var(--red)">${s.nao}</div>
       <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.nao/s.total*100):0}%;background:var(--red)"></div></div>
       <div class="stat-sub">${s.total ? Math.round(s.nao/s.total*100) : 0}% do total</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">🔍 A Verificar</div>
+      <div class="stat-label"> A Verificar</div>
       <div class="stat-value" style="color:var(--yellow)">${s.verificar}</div>
       <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.verificar/s.total*100):0}%;background:var(--yellow)"></div></div>
       <div class="stat-sub">${s.total ? Math.round(s.verificar/s.total*100) : 0}% do total</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">⏳ Pendente</div>
+      <div class="stat-label"> Pendente</div>
       <div class="stat-value" style="color:var(--muted)">${s.pendente}</div>
       <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.pendente/s.total*100):0}%;background:var(--muted)"></div></div>
       <div class="stat-sub">${s.total ? Math.round(s.pendente/s.total*100) : 0}% do total</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">⭐ Critérios Essenciais</div>
+      <div class="stat-label"> Critérios Essenciais</div>
       <div class="stat-value" style="color:var(--essen)">${s.atendeEss}/${s.essencial}</div>
       <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.essencial?Math.round(s.atendeEss/s.essencial*100):0}%;background:var(--essen)"></div></div>
       <div class="stat-sub">${s.essencial ? Math.round(s.atendeEss/s.essencial*100) : 0}% atendidos</div>
@@ -946,16 +980,16 @@ function renderDimView(code) {
       <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
         <div class="filters" id="filters-status-${code}">
           <button class="filter-chip ${activeStatusFilter==='all'?'active':''}" data-type="status" data-val="all" onclick="setFilter('status','all','${code}')">Todos</button>
-          <button class="filter-chip ${activeStatusFilter==='atende'?'active':''}" data-type="status" data-val="atende" onclick="setFilter('status','atende','${code}')">✅ Atende</button>
-          <button class="filter-chip ${activeStatusFilter==='nao_atende'?'active':''}" data-type="status" data-val="nao_atende" onclick="setFilter('status','nao_atende','${code}')">❌ Não Atende</button>
-          <button class="filter-chip ${activeStatusFilter==='a_verificar'?'active':''}" data-type="status" data-val="a_verificar" onclick="setFilter('status','a_verificar','${code}')">🔍 A Verificar</button>
-          <button class="filter-chip ${activeStatusFilter==='pendente'?'active':''}" data-type="status" data-val="pendente" onclick="setFilter('status','pendente','${code}')">⏳ Pendente</button>
+          <button class="filter-chip ${activeStatusFilter==='atende'?'active':''}" data-type="status" data-val="atende" onclick="setFilter('status','atende','${code}')"> Atende</button>
+          <button class="filter-chip ${activeStatusFilter==='nao_atende'?'active':''}" data-type="status" data-val="nao_atende" onclick="setFilter('status','nao_atende','${code}')"> Não Atende</button>
+          <button class="filter-chip ${activeStatusFilter==='a_verificar'?'active':''}" data-type="status" data-val="a_verificar" onclick="setFilter('status','a_verificar','${code}')"> A Verificar</button>
+          <button class="filter-chip ${activeStatusFilter==='pendente'?'active':''}" data-type="status" data-val="pendente" onclick="setFilter('status','pendente','${code}')"> Pendente</button>
         </div>
         <div class="filters">
           <button class="filter-chip ${activeClassFilter==='all'?'active':''}" data-val="all" onclick="setFilter('class','all','${code}')">Todas</button>
-          <button class="filter-chip ${activeClassFilter==='essencial'?'active':''}" data-val="essencial" onclick="setFilter('class','essencial','${code}')">⭐ Essencial</button>
-          <button class="filter-chip ${activeClassFilter==='obrigatorio'?'active':''}" data-val="obrigatorio" onclick="setFilter('class','obrigatorio','${code}')">🔷 Obrigatório</button>
-          <button class="filter-chip ${activeClassFilter==='recomendado'?'active':''}" data-val="recomendado" onclick="setFilter('class','recomendado','${code}')">💜 Recomendado</button>
+          <button class="filter-chip ${activeClassFilter==='essencial'?'active':''}" data-val="essencial" onclick="setFilter('class','essencial','${code}')"> Essencial</button>
+          <button class="filter-chip ${activeClassFilter==='obrigatorio'?'active':''}" data-val="obrigatorio" onclick="setFilter('class','obrigatorio','${code}')"> Obrigatório</button>
+          <button class="filter-chip ${activeClassFilter==='recomendado'?'active':''}" data-val="recomendado" onclick="setFilter('class','recomendado','${code}')"> Recomendado</button>
         </div>
       </div>
     </div>
@@ -982,7 +1016,7 @@ function renderCriteriaList(criteria, code) {
     return statusOk && classOk && searchOk;
   });
 
-  if (!filtered.length) return `<div class="empty-state"><div class="icon">🔍</div>Nenhum critério encontrado com os filtros aplicados.</div>`;
+  if (!filtered.length) return `<div class="empty-state"><div class="icon"></div>Nenhum critério encontrado com os filtros aplicados.</div>`;
 
   return filtered.map(c => renderCriterionCard(c, code)).join('');
 }
@@ -990,7 +1024,7 @@ function renderCriteriaList(criteria, code) {
 function renderCriterionCard(c, dimCode) {
   const cr = getCriterio(c.id);
   const st = cr.status;
-  const statusLabel = { atende:'✅ Atende', nao_atende:'❌ Não Atende', a_verificar:'🔍 A Verificar', pendente:'⏳ Pendente' };
+  const statusLabel = { atende:' Atende', nao_atende:' Não Atende', a_verificar:' A Verificar', pendente:' Pendente' };
   const statusClass = { atende:'s-atende', nao_atende:'s-nao_atende', a_verificar:'s-a_verificar', pendente:'s-pendente' };
   const badgeClass = { essencial:'badge-essencial', obrigatorio:'badge-obrigatorio', recomendado:'badge-recomendado' };
   const badgeLabel = { essencial:'Essencial', obrigatorio:'Obrigatório', recomendado:'Recomendado' };
@@ -998,14 +1032,18 @@ function renderCriterionCard(c, dimCode) {
   const pct = calcItemPercentage(c);
   const pctColor = pct >= 70 ? 'var(--green)' : pct >= 30 ? 'var(--yellow)' : 'var(--red)';
 
+  let totalBase = c.items.reduce((acc, i) => acc + (ITEM_WEIGHTS[i] || 0), 0);
+  const itemNames = { disponibilidade: "Disponibilidade", atualidade: "Atualidade", serie_historica: "Série Histórica", gravacao: "Gravação de Relatórios", filtro: "Filtro de Pesquisa" };
+
   const dynamicItemsHTML = c.items.map(i => {
     const s = cr.itemsStatus[i] || 'pendente';
+    const w = Math.round(((ITEM_WEIGHTS[i] || 0) / totalBase) * 100);
     return `
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; border-bottom:1px dashed var(--border); padding-bottom:4px;">
-        <span style="font-size:10px; color:var(--text-dim)">${ITEM_LABELS[i] || i}</span>
+        <span style="font-size:10px; color:var(--text-dim)">${itemNames[i]} (${w}%)</span>
         <div class="status-radio-group" style="margin-top:0; gap:4px;">
-          <button class="status-radio ${s==='atende'?'sel-atende':''}" style="padding:3px 8px; font-size:9px;" onclick="event.stopPropagation(); setItemStatus('${c.id}','${i}','atende','${dimCode}')">✅ Atende</button>
-          <button class="status-radio ${s==='nao_atende'?'sel-nao_atende':''}" style="padding:3px 8px; font-size:9px;" onclick="event.stopPropagation(); setItemStatus('${c.id}','${i}','nao_atende','${dimCode}')">❌ Não Atende</button>
+          <button class="status-radio ${s==='atende'?'sel-atende':''}" style="padding:3px 8px; font-size:9px;" onclick="event.stopPropagation(); setItemStatus('${c.id}','${i}','atende','${dimCode}')"> Atende</button>
+          <button class="status-radio ${s==='nao_atende'?'sel-nao_atende':''}" style="padding:3px 8px; font-size:9px;" onclick="event.stopPropagation(); setItemStatus('${c.id}','${i}','nao_atende','${dimCode}')"> Não Atende</button>
         </div>
       </div>
     `;
@@ -1020,10 +1058,10 @@ function renderCriterionCard(c, dimCode) {
           <span class="badge ${badgeClass[c.class]}">${badgeLabel[c.class]}</span>
           <button class="status-btn ${statusClass[st]}" onclick="event.stopPropagation();quickStatus('${c.id}','${dimCode}')">${statusLabel[st]}</button>
         </div>
-        <span class="expand-icon">▶</span>
+        <span class="expand-icon"></span>
       </div>
       <div class="criterion-body" id="body-${c.id.replace('.','_')}">
-        <div class="description-box">📋 ${c.desc}</div>
+        <div class="description-box"> ${c.desc}</div>
         
         <div class="items-verify" style="display:block; background:rgba(0,0,0,0.2); padding:10px; border-radius:8px; border:1px solid var(--border); margin-top:12px;">
           <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
@@ -1037,26 +1075,29 @@ function renderCriterionCard(c, dimCode) {
           <div>
             <div class="field-label">Status (Geral)</div>
             <div class="status-radio-group">
-              <button class="status-radio ${st==='atende'?'sel-atende':''}" onclick="setStatus('${c.id}','atende','${dimCode}')">✅ Atende</button>
-              <button class="status-radio ${st==='nao_atende'?'sel-nao_atende':''}" onclick="setStatus('${c.id}','nao_atende','${dimCode}')">❌ Não Atende</button>
-              <button class="status-radio ${st==='a_verificar'?'sel-a_verificar':''}" onclick="setStatus('${c.id}','a_verificar','${dimCode}')">🔍 A Verificar</button>
-              <button class="status-radio ${st==='pendente'?'sel-pendente':''}" onclick="setStatus('${c.id}','pendente','${dimCode}')">⏳ Pendente</button>
+              <button class="status-radio ${st==='atende'?'sel-atende':''}" onclick="setStatus('${c.id}','atende','${dimCode}')"> Atende</button>
+              <button class="status-radio ${st==='nao_atende'?'sel-nao_atende':''}" onclick="setStatus('${c.id}','nao_atende','${dimCode}')"> Não Atende</button>
+              <button class="status-radio ${st==='a_verificar'?'sel-a_verificar':''}" onclick="setStatus('${c.id}','a_verificar','${dimCode}')"> A Verificar</button>
+              <button class="status-radio ${st==='pendente'?'sel-pendente':''}" onclick="setStatus('${c.id}','pendente','${dimCode}')"> Pendente</button>
             </div>
           </div>
           <div>
             <div class="field-label">URL de Evidência</div>
-            <input class="field-input" type="url" placeholder="https://…" value="${cr.url || ''}"
+            <input class="field-input" type="url" placeholder="https://" value="${cr.url || ''}"
               onchange="updateField('${c.id}','url',this.value)" oninput="updateField('${c.id}','url',this.value)">
           </div>
         </div>
         <div class="body-grid full" style="margin-top:10px">
           <div>
-            <div class="field-label">Notas / Observações</div>
-            <textarea class="field-input" placeholder="Descreva pendências, observações ou próximos passos…" 
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:5px;">
+              <div class="field-label" style="margin-bottom:0;">Notas / Observações / Relatório</div>
+              <button class="btn btn-report" style="padding:4px 8px;font-size:9px;" onclick="gerarRelatorio('${c.id}','${dimCode}')">Gerar Relatório PNTP</button>
+            </div>
+            <textarea class="field-input" placeholder="Descreva pendências, observações ou próximos passos" 
               onchange="updateField('${c.id}','notas',this.value)" oninput="updateField('${c.id}','notas',this.value)">${cr.notas || ''}</textarea>
           </div>
         </div>
-        ${cr.url ? `<div style="margin-top:8px"><a href="${cr.url}" target="_blank" style="font-size:11px;color:var(--accent);text-decoration:none">🔗 Abrir evidência →</a></div>` : ''}
+        ${cr.url ? `<div style="margin-top:8px"><a href="${cr.url}" target="_blank" style="font-size:11px;color:var(--accent);text-decoration:none"> Abrir evidência </a></div>` : ''}
       </div>
     </div>
   `;
