@@ -746,9 +746,12 @@ const ITEM_WEIGHTS = {
   disponibilidade: 30,
   atualidade: 30,
   serie_historica: 20,
-  gravacao: 10,
   filtro: 10,
+  gravacao: 10,
 };
+
+// Regras PNTP 2026: o peso do nível mede a contribuição do critério no índice.
+const REQUIREMENT_MULTIPLIERS = { essencial: 2, obrigatorio: 1.5, recomendado: 1 };
 
 const STORAGE_KEY = "pntp_defensoria_v2";
 let state = loadState();
@@ -818,23 +821,66 @@ function getAllCriteria() {
   return all;
 }
 
+function calculateRedistributedWeights(requiredItems) {
+  const validItems = (requiredItems || []).filter(item => ITEM_WEIGHTS[item] !== undefined);
+  const baseTotal = validItems.reduce((sum, item) => sum + ITEM_WEIGHTS[item], 0);
+  if (!baseTotal) return {};
+  return validItems.reduce((weights, item) => {
+    weights[item] = (ITEM_WEIGHTS[item] / baseTotal) * 100;
+    return weights;
+  }, {});
+}
+
+function isItemAttended(value) { return value === true || value === 'atende'; }
+
+function evaluateCriterion(requiredItems, itemStatuses, requirementLevel) {
+  const items = requiredItems || [];
+  const statuses = itemStatuses || {};
+  const redistributedWeights = calculateRedistributedWeights(items);
+
+  // Curto-circuito obrigatório: sem disponibilidade, não há atendimento parcial.
+  if (items.includes('disponibilidade') && !isItemAttended(statuses.disponibilidade)) {
+    return { score: 0, weightedScore: 0, redistributedWeights, blockedByAvailability: true };
+  }
+
+  const score = items.reduce((total, item) => total + (isItemAttended(statuses[item]) ? (redistributedWeights[item] || 0) : 0), 0);
+  const multiplier = REQUIREMENT_MULTIPLIERS[requirementLevel] || 1;
+  return { score: Math.round(score * 100) / 100, weightedScore: score * multiplier, redistributedWeights, blockedByAvailability: false };
+}
+
 function calcItemPercentage(c) {
   const cr = getCriterio(c.id);
-  if (!c.items || c.items.length === 0) return 0;
-  if (c.items.includes("disponibilidade") && cr.itemsStatus["disponibilidade"] !== "atende") return 0;
+  return Math.round(evaluateCriterion(c.items, cr.itemsStatus, c.class).score);
+}
 
-  let totalWeight = 0;
-  let earnedWeight = 0;
+// Testes unitários da matriz específica da Defensoria (Dimensão 24).
+function runMetricUnitTests() {
+  const equal = (actual, expected, label) => {
+    if (Math.abs(actual - expected) > 0.0001) throw new Error(`${label}: esperado ${expected}, recebido ${actual}`);
+  };
+  const onlyAvailability = ['disponibilidade'];
+  const allItems = ['disponibilidade', 'atualidade', 'serie_historica', 'gravacao', 'filtro'];
 
-  c.items.forEach(i => {
-    const w = ITEM_WEIGHTS[i] || 0;
-    totalWeight += w;
-    if (cr.itemsStatus[i] === 'atende') {
-      earnedWeight += w;
-    }
-  });
+  // 24.1: disponibilidade é o único item e absorve 100% pelo rateio.
+  const c241 = evaluateCriterion(onlyAvailability, { disponibilidade: true }, 'recomendado');
+  equal(c241.redistributedWeights.disponibilidade, 100, '24.1 rateio da disponibilidade');
+  equal(c241.score, 100, '24.1 nota');
 
-  return totalWeight === 0 ? 0 : Math.round((earnedWeight / totalWeight) * 100);
+  // 24.2: pesos base permanecem 30/30/20/10/10; falha em disponibilidade zera tudo.
+  const c242Weights = calculateRedistributedWeights(allItems);
+  equal(c242Weights.disponibilidade, 30, '24.2 peso disponibilidade');
+  equal(c242Weights.atualidade, 30, '24.2 peso atualidade');
+  equal(c242Weights.serie_historica, 20, '24.2 peso série histórica');
+  equal(c242Weights.gravacao, 10, '24.2 peso gravação');
+  equal(c242Weights.filtro, 10, '24.2 peso filtro');
+  const c242 = evaluateCriterion(allItems, { disponibilidade: false, atualidade: true, serie_historica: true, gravacao: true, filtro: true }, 'recomendado');
+  equal(c242.score, 0, '24.2 bloqueio por disponibilidade');
+
+  // 24.3: mesma regra do 24.1.
+  const c243 = evaluateCriterion(onlyAvailability, { disponibilidade: true }, 'recomendado');
+  equal(c243.redistributedWeights.disponibilidade, 100, '24.3 rateio da disponibilidade');
+  equal(c243.score, 100, '24.3 nota');
+  return true;
 }
 
 function gerarRelatorio(id, dimCode) {
@@ -879,13 +925,12 @@ function gerarRelatorio(id, dimCode) {
 function calcIndiceTransparencia() {
   const all = getAllCriteria();
   if (all.length === 0) return 0;
-  
-  let totalPct = 0;
-  all.forEach(c => {
-    totalPct += calcItemPercentage(c);
-  });
-  
-  return Math.round(totalPct / all.length);
+  const totalMultipliers = all.reduce((total, c) => total + (REQUIREMENT_MULTIPLIERS[c.class] || 1), 0);
+  const totalWeightedScore = all.reduce((total, c) => {
+    const cr = getCriterio(c.id);
+    return total + evaluateCriterion(c.items, cr.itemsStatus, c.class).weightedScore;
+  }, 0);
+  return totalMultipliers ? Math.round(totalWeightedScore / totalMultipliers) : 0;
 }
 
 function updateGlobalIndex() {
@@ -959,7 +1004,7 @@ function renderDashboard() {
       <div class="stat-label">Índice de Transparência</div>
       <div class="stat-value" style="color:${idx >= 75 ? 'var(--green)' : idx >= 50 ? 'var(--yellow)' : 'var(--red)'}">${idx}%</div>
       <div class="progress-bar-wrap"><div class="progress-bar" style="width:${idx}%;background:${idx >= 75 ? 'var(--green)' : idx >= 50 ? 'var(--yellow)' : 'var(--red)'}"></div></div>
-      <div class="stat-sub">Média dos percentuais</div>
+      <div class="stat-sub">Média ponderada por nível de exigência</div>
     </div>
     <div class="stat-card">
       <div class="stat-label"> Atende (Critério)</div>
@@ -1305,7 +1350,7 @@ function getReportMeta() {
 function statusText(status) { return ({ atende:'Atende', nao_atende:'Não atende', a_verificar:'A verificar', pendente:'Pendente' })[status] || status; }
 
 function getReportEntries() {
-  return getAllCriteria().map(c => ({ criterion: c, record: getCriterio(c.id) }));
+  return getAllCriteria().map(c => ({ criterion: c, record: getCriterio(c.id), dimension: [...DIMENSIONS, DIM_ESPECIFICA].find(d => d.criteria.some(item => item.id === c.id)) }));
 }
 
 function buildTextReport(meta) {
@@ -1333,20 +1378,24 @@ function buildTextReport(meta) {
 function buildHtmlReport(meta) {
   const stats = calcStats();
   const date = meta.date ? new Date(meta.date + 'T12:00:00').toLocaleDateString('pt-BR') : 'Não informado';
-  const entries = getReportEntries().map(({ criterion: c, record: cr }) => `
-    <section class="criterion">
-      <h3>${esc(c.id)} — ${esc(c.text)}</h3>
-      <div class="tags"><span>${esc(c.class)}</span><span>${esc(statusText(cr.status))}</span><span>${calcItemPercentage(c)}% dos quesitos</span></div>
-      <dl><dt>URL de evidência</dt><dd>${cr.url ? `<a href="${esc(cr.url)}">${esc(cr.url)}</a>` : 'Não informada'}</dd>
-      <dt>Tipo de achado</dt><dd>${esc(cr.tipoProblema || 'Não informado')}</dd>
-      <dt>Problema identificado</dt><dd>${esc(cr.problema || 'Nenhum problema registrado.').replace(/\n/g, '<br>')}</dd>
-      <dt>Sugestão</dt><dd>${esc(cr.sugestao || 'Nenhuma sugestão registrada.').replace(/\n/g, '<br>')}</dd>
-      <dt>Observações</dt><dd>${esc(cr.notas || 'Nenhuma observação registrada.').replace(/\n/g, '<br>')}</dd></dl>
-      ${(cr.evidencias || []).length ? `<div class="evidence"><strong>Prints / evidências</strong><div class="images">${cr.evidencias.map(ev => `<figure><img src="${ev.data}" alt="${esc(ev.name)}"><figcaption>${esc(ev.name)}</figcaption></figure>`).join('')}</div></div>` : ''}
-    </section>`).join('');
+  const entries = getReportEntries();
+  const findings = entries.filter(({ record }) => record.problema || record.status === 'nao_atende' || record.status === 'a_verificar');
+  const findingRows = findings.length ? findings.map(({ criterion: c, record: cr, dimension }) => `<tr><td>${esc(c.id)}</td><td>${esc(dimension?.title || '')}</td><td><span class="status ${esc(cr.status)}">${esc(statusText(cr.status))}</span></td><td>${esc(cr.tipoProblema || 'Achado na avaliação')}</td><td>${esc(cr.problema || 'Critério marcado para verificação.').replace(/\n/g, '<br>')}</td></tr>`).join('') : '<tr><td colspan="5" class="none">Nenhum achado ou pendência registrado.</td></tr>';
+  const groupedEntries = [...DIMENSIONS, DIM_ESPECIFICA].map(dim => {
+    const cards = entries.filter(entry => entry.dimension?.code === dim.code).map(({ criterion: c, record: cr }) => `
+      <article class="criterion ${cr.status}">
+        <div class="criterion-head"><div><span class="criterion-id">${esc(c.id)}</span><h3>${esc(c.text)}</h3></div><span class="status ${esc(cr.status)}">${esc(statusText(cr.status))}</span></div>
+        <div class="tags"><span>${esc(c.class)}</span><span>${calcItemPercentage(c)}% dos quesitos</span><span>peso ${REQUIREMENT_MULTIPLIERS[c.class] || 1}</span></div>
+        <div class="record-grid"><div><b>URL de evidência</b><p>${cr.url ? `<a href="${esc(cr.url)}">${esc(cr.url)}</a>` : 'Não informada'}</p></div><div><b>Tipo de achado</b><p>${esc(cr.tipoProblema || 'Não informado')}</p></div></div>
+        <div class="record"><b>Problema identificado</b><p>${esc(cr.problema || 'Nenhum problema registrado.').replace(/\n/g, '<br>')}</p></div>
+        <div class="record-grid"><div class="record"><b>Sugestão</b><p>${esc(cr.sugestao || 'Nenhuma sugestão registrada.').replace(/\n/g, '<br>')}</p></div><div class="record"><b>Observações</b><p>${esc(cr.notas || 'Nenhuma observação registrada.').replace(/\n/g, '<br>')}</p></div></div>
+        ${(cr.evidencias || []).length ? `<div class="evidence"><b>Prints / evidências (${cr.evidencias.length})</b><div class="images">${cr.evidencias.map(ev => `<figure><img src="${ev.data}" alt="${esc(ev.name)}"><figcaption>${esc(ev.name)}</figcaption></figure>`).join('')}</div></div>` : ''}
+      </article>`).join('');
+    return `<section class="dimension"><h2>${esc(dim.id)}. ${esc(dim.title.replace(/^24\. /, ''))}</h2>${cards}</section>`;
+  }).join('');
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório PNTP</title><style>
-    @page{margin:16mm} body{font-family:Arial,sans-serif;color:#172033;line-height:1.45;font-size:11pt} h1{font-size:20pt;margin:0 0 4px;color:#263d72} h2{font-size:13pt;margin:22px 0 8px} h3{font-size:12pt;margin:0 0 8px;color:#263d72}.meta,.summary{background:#f3f6fb;border:1px solid #d7e0ef;padding:12px;border-radius:6px}.meta p{margin:3px 0}.criterion{break-inside:avoid;border:1px solid #dce2ea;border-left:4px solid #4f8ef7;border-radius:5px;padding:12px;margin:12px 0}.tags span{display:inline-block;background:#eef3ff;border-radius:12px;padding:2px 8px;margin:0 5px 9px 0;font-size:9pt}dl{margin:0}dt{font-weight:bold;margin-top:7px}dd{margin:1px 0 0}.images{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}figure{margin:0;width:220px}img{max-width:220px;max-height:180px;border:1px solid #ccc;object-fit:contain}figcaption{font-size:8pt;color:#596579;word-break:break-all}a{color:#245ec1;word-break:break-all}@media print{.criterion{break-inside:avoid}}
-    </style></head><body><h1>Relatório de Auditoria de Transparência — PNTP</h1><div class="meta"><p><b>Órgão/entidade:</b> ${esc(meta.entity || 'Não informado')}</p><p><b>Portal auditado:</b> ${esc(meta.portal || 'Não informado')}</p><p><b>Auditor(a):</b> ${esc(meta.auditor || 'Não informado')}</p><p><b>Data/período:</b> ${esc(date)}</p><p><b>Escopo:</b> ${esc(meta.scope || 'Não informado')}</p></div><h2>Resumo da avaliação</h2><div class="summary">${stats.atende} atende · ${stats.nao} não atende · ${stats.verificar} a verificar · ${stats.pendente} pendente<br><b>Índice de transparência: ${calcIndiceTransparencia()}%</b></div><h2>Registro por critério</h2>${entries}</body></html>`;
+    @page{size:A4;margin:14mm 13mm 16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#1c2637;line-height:1.45;font-size:9.5pt;margin:0}.cover{min-height:255mm;display:flex;flex-direction:column;justify-content:center;border-top:9px solid #315fa8;padding:18mm 13mm}.eyebrow{font-weight:bold;color:#315fa8;text-transform:uppercase;letter-spacing:1.5px;font-size:9pt}.cover h1{font-size:29pt;line-height:1.08;margin:13px 0;color:#152a4b}.cover h1 span{display:block;color:#315fa8}.cover .entity{font-size:16pt;margin:20px 0 35px}.meta{border-left:3px solid #315fa8;padding-left:13px}.meta p{margin:5px 0}.method{margin-top:auto;color:#55657b;font-size:8.5pt}.page-break{break-before:page}h2{font-size:15pt;color:#18365f;margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid #dce6f5}h3{font-size:10.5pt;line-height:1.3;margin:3px 0}.summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.metric{border:1px solid #d9e1ec;border-radius:6px;padding:9px;background:#f8fafc}.metric b{display:block;font-size:17pt;color:#18365f}.metric span{font-size:8pt;color:#536174}.metric.index{background:#18365f;color:#fff}.metric.index b,.metric.index span{color:#fff}.summary-note{font-size:8.5pt;color:#58677b;margin-top:10px}.findings{border-collapse:collapse;width:100%;font-size:8.3pt}.findings th{background:#18365f;color:#fff;text-align:left;padding:7px}.findings td{border:1px solid #d9e1ec;padding:7px;vertical-align:top}.findings tr:nth-child(even){background:#f8fafc}.none{text-align:center;color:#637186;padding:15px!important}.dimension{break-before:page}.criterion{break-inside:avoid;border:1px solid #d9e1ec;border-left:4px solid #8b98a8;border-radius:5px;padding:10px;margin:10px 0}.criterion.nao_atende{border-left-color:#c54747}.criterion.a_verificar{border-left-color:#d99512}.criterion.atende{border-left-color:#25865c}.criterion-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.criterion-id{font-weight:bold;color:#315fa8}.status{display:inline-block;border-radius:12px;padding:3px 7px;font-size:8pt;font-weight:bold;white-space:nowrap;background:#edf0f4;color:#536174}.status.atende{background:#e4f4ec;color:#20734f}.status.nao_atende{background:#fbe9e9;color:#a23434}.status.a_verificar{background:#fff3d8;color:#966300}.tags{margin:8px 0}.tags span{display:inline-block;background:#eef3fa;border-radius:9px;padding:2px 6px;margin-right:4px;font-size:7.8pt;color:#45566e}.record-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.record{margin-top:7px}.record b,.record-grid b{font-size:8pt;color:#536174;text-transform:uppercase;letter-spacing:.3px}.record p,.record-grid p{margin:2px 0;word-break:break-word}.evidence{margin-top:9px;border-top:1px solid #e2e7ef;padding-top:7px}.images{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}figure{margin:0;width:48%}img{width:100%;max-height:190px;object-fit:contain;border:1px solid #d8e0eb;background:#fff}figcaption{font-size:7.5pt;color:#5c6a7d;word-break:break-all;margin-top:2px}a{color:#245eb4;word-break:break-all}@media print{.cover{min-height:255mm}.dimension,.criterion{break-inside:avoid}}
+    </style></head><body><section class="cover"><div class="eyebrow">Programa Nacional de Transparência Pública · PNTP 2026</div><h1>Relatório de <span>Auditoria de Transparência</span></h1><div class="entity">${esc(meta.entity || 'Órgão/entidade não informado')}</div><div class="meta"><p><b>Portal auditado:</b> ${esc(meta.portal || 'Não informado')}</p><p><b>Auditor(a):</b> ${esc(meta.auditor || 'Não informado')}</p><p><b>Data/período:</b> ${esc(date)}</p><p><b>Escopo:</b> ${esc(meta.scope || 'Não informado')}</p></div><p class="method">Documento gerado pelo módulo de auditoria PNTP. A nota usa rateio proporcional dos itens exigidos, bloqueio por disponibilidade e ponderação por nível de exigência.</p></section><main class="page-break"><h2>Resumo executivo</h2><div class="summary-grid"><div class="metric index"><span>Índice ponderado</span><b>${calcIndiceTransparencia()}%</b></div><div class="metric"><span>Atende</span><b>${stats.atende}</b></div><div class="metric"><span>Não atende</span><b>${stats.nao}</b></div><div class="metric"><span>A verificar</span><b>${stats.verificar}</b></div><div class="metric"><span>Pendentes</span><b>${stats.pendente}</b></div></div><p class="summary-note">Índice calculado pela média ponderada dos critérios: Essencial = peso 2; Obrigatório = peso 1,5; Recomendado = peso 1.</p><h2>Achados e pendências</h2><table class="findings"><thead><tr><th>Critério</th><th>Dimensão</th><th>Status</th><th>Tipo</th><th>Problema identificado</th></tr></thead><tbody>${findingRows}</tbody></table>${groupedEntries}</main></body></html>`;
 }
 
 function downloadBlob(content, type, name) {
@@ -1429,6 +1478,12 @@ function updateLastSave() {
 }
 
 function init() {
+  try {
+    runMetricUnitTests();
+    console.info('Testes de métricas PNTP 2026: aprovados.');
+  } catch (error) {
+    console.error('Falha nos testes de métricas PNTP 2026:', error);
+  }
   buildNav();
   updateNavCounts();
   updateGlobalIndex();
