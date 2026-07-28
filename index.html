@@ -480,6 +480,14 @@
   }
   .counter-item { display: flex; align-items: center; gap: 6px; font-size: 11px; }
   .counter-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .evidence-box { margin-top: 10px; padding: 10px; background: rgba(79,142,247,.05); border: 1px dashed var(--border); border-radius: 7px; }
+  .evidence-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+  .evidence-thumb { position: relative; width: 106px; height: 78px; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; background: var(--bg); }
+  .evidence-thumb img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+  .evidence-remove { position: absolute; top: 3px; right: 3px; width: 19px; height: 19px; border: 0; border-radius: 50%; background: rgba(0,0,0,.8); color: #fff; cursor: pointer; line-height: 18px; }
+  .report-meta { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+  .report-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  @media (max-width: 700px) { .header-actions #global-index, .header-actions .search-input { display:none !important; } .report-meta { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -497,6 +505,7 @@
     <input class="search-input" id="globalSearch" placeholder="🔍  Buscar critério…" oninput="applyFilters()">
     <button class="btn" onclick="openImport()">Importar</button>
     <button class="btn btn-primary" onclick="exportData()">Exportar CSV</button>
+    <button class="btn btn-report" onclick="openFinalReport()">Finalizar relatório</button>
     <button class="btn btn-danger" onclick="confirmReset()">Resetar</button>
   </div>
 </header>
@@ -548,6 +557,27 @@
     <div class="modal-actions">
       <button class="btn" onclick="closeImport()">Cancelar</button>
       <button class="btn btn-primary" onclick="doImport()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="finalReportModal">
+  <div class="modal" style="width:680px">
+    <h2>Finalizar relatório de auditoria</h2>
+    <p style="font-size:11px;color:var(--text-dim);line-height:1.6;margin-bottom:14px">O relatório reunirá os critérios avaliados, status, URLs, achados, sugestões, observações e evidências anexadas. Para PDF, a janela de impressão será aberta para você escolher “Salvar como PDF”.</p>
+    <div class="report-meta">
+      <div><div class="field-label">Órgão / entidade auditada</div><input id="reportEntity" class="field-input" placeholder="Ex.: Defensoria Pública do Estado"></div>
+      <div><div class="field-label">URL do site ou portal auditado</div><input id="reportPortal" class="field-input" placeholder="https://..."></div>
+      <div><div class="field-label">Auditor(a) / responsável</div><input id="reportAuditor" class="field-input" placeholder="Nome do responsável"></div>
+      <div><div class="field-label">Período ou data da auditoria</div><input id="reportDate" class="field-input" type="date"></div>
+    </div>
+    <div class="field-label">Escopo / observação geral</div>
+    <textarea id="reportScope" class="field-input" style="min-height:75px" placeholder="Ex.: Auditoria do portal de transparência e do site institucional."></textarea>
+    <div class="report-actions">
+      <button class="btn" onclick="closeFinalReport()">Cancelar</button>
+      <button class="btn" onclick="downloadFinalReport('txt')">Baixar TXT estruturado</button>
+      <button class="btn btn-primary" onclick="downloadFinalReport('doc')">Baixar documento (.doc)</button>
+      <button class="btn btn-report" onclick="downloadFinalReport('pdf')">Gerar PDF</button>
     </div>
   </div>
 </div>
@@ -738,12 +768,47 @@ function saveState() {
 
 function getCriterio(id) {
   if (!state.criterios[id]) {
-    state.criterios[id] = { status: "pendente", url: "", notas: "", itemsStatus: {} };
+    state.criterios[id] = { status: "pendente", url: "", notas: "", problema: "", sugestao: "", tipoProblema: "", evidencias: [], itemsStatus: {} };
   }
   if (!state.criterios[id].itemsStatus) {
     state.criterios[id].itemsStatus = {};
   }
   return state.criterios[id];
+}
+
+function esc(value) {
+  return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+function onEvidenceSelected(id, input, dimCode) {
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+  const invalid = files.find(file => !file.type.startsWith('image/'));
+  if (invalid) { showToast('Anexe apenas imagens de evidência.', 'warn'); input.value = ''; return; }
+  const cr = getCriterio(id);
+  let pending = files.length;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      cr.evidencias = cr.evidencias || [];
+      cr.evidencias.push({ name: file.name, data: reader.result });
+      pending--;
+      if (!pending) {
+        try { saveState(); renderDimView(dimCode); const card = document.getElementById('card-' + id.replace('.', '_')); if (card) card.classList.add('open'); }
+        catch (e) { showToast('Não foi possível salvar as imagens: reduza o tamanho dos prints.', 'warn'); }
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function removeEvidence(id, index, dimCode) {
+  const cr = getCriterio(id);
+  cr.evidencias.splice(index, 1);
+  saveState();
+  renderDimView(dimCode);
+  const card = document.getElementById('card-' + id.replace('.', '_'));
+  if (card) card.classList.add('open');
 }
 
 function getAllCriteria() {
@@ -1090,12 +1155,30 @@ function renderCriterionCard(c, dimCode) {
         <div class="body-grid full" style="margin-top:10px">
           <div>
             <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:5px;">
-              <div class="field-label" style="margin-bottom:0;">Notas / Observações / Relatório</div>
+              <div class="field-label" style="margin-bottom:0;">Problema identificado</div>
               <button class="btn btn-report" style="padding:4px 8px;font-size:9px;" onclick="gerarRelatorio('${c.id}','${dimCode}')">Gerar Relatório PNTP</button>
             </div>
-            <textarea class="field-input" placeholder="Descreva pendências, observações ou próximos passos" 
-              onchange="updateField('${c.id}','notas',this.value)" oninput="updateField('${c.id}','notas',this.value)">${cr.notas || ''}</textarea>
+            <select class="field-input" style="margin-bottom:8px" onchange="updateField('${c.id}','tipoProblema',this.value)">
+              <option value="" ${!cr.tipoProblema?'selected':''}>Tipo de achado (opcional)</option>
+              <option value="Link ou redirecionamento incorreto" ${cr.tipoProblema==='Link ou redirecionamento incorreto'?'selected':''}>Link ou redirecionamento incorreto</option>
+              <option value="Página incorreta ou indisponível" ${cr.tipoProblema==='Página incorreta ou indisponível'?'selected':''}>Página incorreta ou indisponível</option>
+              <option value="Arquivo inexistente ou inacessível" ${cr.tipoProblema==='Arquivo inexistente ou inacessível'?'selected':''}>Arquivo inexistente ou inacessível</option>
+              <option value="Informação desatualizada ou incompleta" ${cr.tipoProblema==='Informação desatualizada ou incompleta'?'selected':''}>Informação desatualizada ou incompleta</option>
+              <option value="Outro" ${cr.tipoProblema==='Outro'?'selected':''}>Outro</option>
+            </select>
+            <textarea class="field-input" style="min-height:90px" placeholder="Descreva objetivamente o problema encontrado, inclusive comportamento de links, páginas ou arquivos."
+              onchange="updateField('${c.id}','problema',this.value)" oninput="updateField('${c.id}','problema',this.value)">${esc(cr.problema)}</textarea>
           </div>
+        </div>
+        <div class="body-grid" style="margin-top:10px">
+          <div><div class="field-label">Sugestão de correção</div><textarea class="field-input" style="min-height:90px" placeholder="Ex.: corrigir o link e apontar para a página oficial." onchange="updateField('${c.id}','sugestao',this.value)" oninput="updateField('${c.id}','sugestao',this.value)">${esc(cr.sugestao)}</textarea></div>
+          <div><div class="field-label">Observações</div><textarea class="field-input" style="min-height:90px" placeholder="Informações adicionais, contexto ou ressalvas." onchange="updateField('${c.id}','notas',this.value)" oninput="updateField('${c.id}','notas',this.value)">${esc(cr.notas)}</textarea></div>
+        </div>
+        <div class="evidence-box">
+          <div class="field-label">Prints / evidências do achado</div>
+          <input class="field-input" type="file" accept="image/*" multiple onchange="onEvidenceSelected('${c.id}',this,'${dimCode}')">
+          <div style="font-size:10px;color:var(--muted);margin-top:6px">Anexe capturas de tela. Elas serão incluídas no documento e no PDF final.</div>
+          ${(cr.evidencias || []).length ? `<div class="evidence-list">${cr.evidencias.map((ev, index) => `<div class="evidence-thumb" title="${esc(ev.name)}"><img src="${ev.data}" alt="${esc(ev.name)}" onclick="window.open(this.src, '_blank')"><button class="evidence-remove" title="Remover print" onclick="removeEvidence('${c.id}',${index},'${dimCode}')">×</button></div>`).join('')}</div>` : ''}
         </div>
         ${cr.url ? `<div style="margin-top:8px"><a href="${cr.url}" target="_blank" style="font-size:11px;color:var(--accent);text-decoration:none"> Abrir evidência </a></div>` : ''}
       </div>
@@ -1198,12 +1281,98 @@ function updateNavCounts() {
   if (el24) el24.textContent = `${ds24.atende}/${ds24.total}`;
 }
 
+function openFinalReport() {
+  const report = state.report || {};
+  document.getElementById('reportEntity').value = report.entity || '';
+  document.getElementById('reportPortal').value = report.portal || '';
+  document.getElementById('reportAuditor').value = report.auditor || '';
+  document.getElementById('reportDate').value = report.date || new Date().toISOString().slice(0, 10);
+  document.getElementById('reportScope').value = report.scope || '';
+  document.getElementById('finalReportModal').classList.add('open');
+}
+
+function closeFinalReport() { document.getElementById('finalReportModal').classList.remove('open'); }
+
+function getReportMeta() {
+  const meta = {
+    entity: document.getElementById('reportEntity').value.trim(), portal: document.getElementById('reportPortal').value.trim(),
+    auditor: document.getElementById('reportAuditor').value.trim(), date: document.getElementById('reportDate').value,
+    scope: document.getElementById('reportScope').value.trim()
+  };
+  state.report = meta; saveState(); return meta;
+}
+
+function statusText(status) { return ({ atende:'Atende', nao_atende:'Não atende', a_verificar:'A verificar', pendente:'Pendente' })[status] || status; }
+
+function getReportEntries() {
+  return getAllCriteria().map(c => ({ criterion: c, record: getCriterio(c.id) }));
+}
+
+function buildTextReport(meta) {
+  const stats = calcStats();
+  const lines = [
+    'RELATÓRIO DE AUDITORIA DE TRANSPARÊNCIA — PNTP',
+    '='.repeat(58),
+    `Órgão/entidade: ${meta.entity || 'Não informado'}`,
+    `Portal auditado: ${meta.portal || 'Não informado'}`,
+    `Auditor(a): ${meta.auditor || 'Não informado'}`,
+    `Data/período: ${meta.date ? new Date(meta.date + 'T12:00:00').toLocaleDateString('pt-BR') : 'Não informado'}`,
+    `Escopo: ${meta.scope || 'Não informado'}`,
+    '', `RESUMO: ${stats.atende} atende | ${stats.nao} não atende | ${stats.verificar} a verificar | ${stats.pendente} pendente`,
+    `Índice de transparência: ${calcIndiceTransparencia()}%`, '', 'REGISTRO POR CRITÉRIO', '-'.repeat(58)
+  ];
+  getReportEntries().forEach(({ criterion: c, record: cr }) => {
+    lines.push('', `[${c.id}] ${c.text}`, `Classificação: ${c.class}`, `Status: ${statusText(cr.status)}`, `Percentual dos quesitos: ${calcItemPercentage(c)}%`, `URL de evidência: ${cr.url || 'Não informada'}`);
+    if (cr.tipoProblema) lines.push(`Tipo de achado: ${cr.tipoProblema}`);
+    lines.push(`Problema identificado: ${cr.problema || 'Nenhum problema registrado.'}`, `Sugestão: ${cr.sugestao || 'Nenhuma sugestão registrada.'}`, `Observações: ${cr.notas || 'Nenhuma observação registrada.'}`);
+    lines.push(`Evidências (prints): ${(cr.evidencias || []).length ? cr.evidencias.map(e => e.name).join('; ') : 'Nenhuma anexada.'}`);
+  });
+  return lines.join('\n');
+}
+
+function buildHtmlReport(meta) {
+  const stats = calcStats();
+  const date = meta.date ? new Date(meta.date + 'T12:00:00').toLocaleDateString('pt-BR') : 'Não informado';
+  const entries = getReportEntries().map(({ criterion: c, record: cr }) => `
+    <section class="criterion">
+      <h3>${esc(c.id)} — ${esc(c.text)}</h3>
+      <div class="tags"><span>${esc(c.class)}</span><span>${esc(statusText(cr.status))}</span><span>${calcItemPercentage(c)}% dos quesitos</span></div>
+      <dl><dt>URL de evidência</dt><dd>${cr.url ? `<a href="${esc(cr.url)}">${esc(cr.url)}</a>` : 'Não informada'}</dd>
+      <dt>Tipo de achado</dt><dd>${esc(cr.tipoProblema || 'Não informado')}</dd>
+      <dt>Problema identificado</dt><dd>${esc(cr.problema || 'Nenhum problema registrado.').replace(/\n/g, '<br>')}</dd>
+      <dt>Sugestão</dt><dd>${esc(cr.sugestao || 'Nenhuma sugestão registrada.').replace(/\n/g, '<br>')}</dd>
+      <dt>Observações</dt><dd>${esc(cr.notas || 'Nenhuma observação registrada.').replace(/\n/g, '<br>')}</dd></dl>
+      ${(cr.evidencias || []).length ? `<div class="evidence"><strong>Prints / evidências</strong><div class="images">${cr.evidencias.map(ev => `<figure><img src="${ev.data}" alt="${esc(ev.name)}"><figcaption>${esc(ev.name)}</figcaption></figure>`).join('')}</div></div>` : ''}
+    </section>`).join('');
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório PNTP</title><style>
+    @page{margin:16mm} body{font-family:Arial,sans-serif;color:#172033;line-height:1.45;font-size:11pt} h1{font-size:20pt;margin:0 0 4px;color:#263d72} h2{font-size:13pt;margin:22px 0 8px} h3{font-size:12pt;margin:0 0 8px;color:#263d72}.meta,.summary{background:#f3f6fb;border:1px solid #d7e0ef;padding:12px;border-radius:6px}.meta p{margin:3px 0}.criterion{break-inside:avoid;border:1px solid #dce2ea;border-left:4px solid #4f8ef7;border-radius:5px;padding:12px;margin:12px 0}.tags span{display:inline-block;background:#eef3ff;border-radius:12px;padding:2px 8px;margin:0 5px 9px 0;font-size:9pt}dl{margin:0}dt{font-weight:bold;margin-top:7px}dd{margin:1px 0 0}.images{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}figure{margin:0;width:220px}img{max-width:220px;max-height:180px;border:1px solid #ccc;object-fit:contain}figcaption{font-size:8pt;color:#596579;word-break:break-all}a{color:#245ec1;word-break:break-all}@media print{.criterion{break-inside:avoid}}
+    </style></head><body><h1>Relatório de Auditoria de Transparência — PNTP</h1><div class="meta"><p><b>Órgão/entidade:</b> ${esc(meta.entity || 'Não informado')}</p><p><b>Portal auditado:</b> ${esc(meta.portal || 'Não informado')}</p><p><b>Auditor(a):</b> ${esc(meta.auditor || 'Não informado')}</p><p><b>Data/período:</b> ${esc(date)}</p><p><b>Escopo:</b> ${esc(meta.scope || 'Não informado')}</p></div><h2>Resumo da avaliação</h2><div class="summary">${stats.atende} atende · ${stats.nao} não atende · ${stats.verificar} a verificar · ${stats.pendente} pendente<br><b>Índice de transparência: ${calcIndiceTransparencia()}%</b></div><h2>Registro por critério</h2>${entries}</body></html>`;
+}
+
+function downloadBlob(content, type, name) {
+  const url = URL.createObjectURL(new Blob([content], { type })); const a = document.createElement('a');
+  a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 500);
+}
+
+function downloadFinalReport(format) {
+  const meta = getReportMeta();
+  const date = new Date().toISOString().slice(0, 10);
+  if (format === 'txt') { downloadBlob('\uFEFF' + buildTextReport(meta), 'text/plain;charset=utf-8', `relatorio_pntp_${date}.txt`); showToast('TXT estruturado gerado.', 'ok'); return; }
+  const html = buildHtmlReport(meta);
+  if (format === 'doc') { downloadBlob('\uFEFF' + html, 'application/msword;charset=utf-8', `relatorio_pntp_${date}.doc`); showToast('Documento gerado.', 'ok'); return; }
+  const reportWindow = window.open('', '_blank');
+  if (!reportWindow) { showToast('Permita pop-ups para gerar o PDF.', 'warn'); return; }
+  reportWindow.document.open(); reportWindow.document.write(html); reportWindow.document.close();
+  reportWindow.onload = () => reportWindow.print();
+}
+
 function exportData() {
   const all = getAllCriteria();
-  const rows = [['ID','Critério','Classificação','Status','URL','Notas','Itens de Verificação']];
+  const rows = [['ID','Critério','Classificação','Status','URL','Tipo de achado','Problema identificado','Sugestão','Observações','Evidências','Itens de Verificação']];
   all.forEach(c => {
     const cr = getCriterio(c.id);
-    rows.push([c.id, `"${c.text.replace(/"/g,'""')}"`, c.class, cr.status, cr.url || '', `"${(cr.notas||'').replace(/"/g,'""')}"`, c.items.join(';')]);
+    const quote = value => `"${String(value || '').replace(/"/g,'""')}"`;
+    rows.push([c.id, quote(c.text), c.class, cr.status, cr.url || '', quote(cr.tipoProblema), quote(cr.problema), quote(cr.sugestao), quote(cr.notas), quote((cr.evidencias || []).map(e => e.name).join('; ')), c.items.join(';')]);
   });
   const csv = rows.map(r => r.join(',')).join('\n');
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -1268,6 +1437,9 @@ function init() {
 
   document.getElementById('importModal').addEventListener('click', function(e) {
     if (e.target === this) closeImport();
+  });
+  document.getElementById('finalReportModal').addEventListener('click', function(e) {
+    if (e.target === this) closeFinalReport();
   });
 }
 
