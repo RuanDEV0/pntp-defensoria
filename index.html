@@ -1,1005 +1,1382 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PNTP Auditoria — Defensoria Pública</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PNTP Auditoria — Defensoria Pública</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
 
-  :root {
-    --bg:       #0f1117;
-    --surface:  #181c27;
-    --border:   #272d3e;
-    --accent:   #4f8ef7;
-    --accent2:  #7c5ce4;
-    --green:    #1ec97a;
-    --red:      #f05c5c;
-    --yellow:   #f5b800;
-    --muted:    #5a6480;
-    --text:     #dde3f7;
-    --text-dim: #8892b0;
-    --essen:    #f5b800;
-    --obrig:    #4f8ef7;
-    --recom:    #7c5ce4;
-  }
+    :root {
+      --bg: #0f1117;
+      --surface: #181c27;
+      --border: #272d3e;
+      --accent: #4f8ef7;
+      --accent2: #7c5ce4;
+      --green: #1ec97a;
+      --red: #f05c5c;
+      --yellow: #f5b800;
+      --muted: #5a6480;
+      --text: #dde3f7;
+      --text-dim: #8892b0;
+      --essen: #f5b800;
+      --obrig: #4f8ef7;
+      --recom: #7c5ce4;
+    }
 
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Mono', monospace;
-    font-size: 13px;
-    min-height: 100vh;
-  }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      min-height: 100vh;
+    }
 
-  header {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 56px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  .logo {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 15px;
-    letter-spacing: .04em;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .logo-badge {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 4px;
-    letter-spacing: .08em;
-  }
-  .header-actions { display: flex; gap: 8px; align-items: center; }
-  .btn {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    padding: 6px 14px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    cursor: pointer;
-    transition: all .15s;
-    background: transparent;
-    color: var(--text-dim);
-  }
-  .btn:hover { background: var(--border); color: var(--text); }
-  .btn-primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-  .btn-primary:hover { background: #3a7de8; }
-  .btn-danger { color: var(--red); border-color: #3a2020; }
-  .btn-danger:hover { background: #3a2020; }
-  .btn-report { background: rgba(124,92,228,.15); color: var(--recom); border-color: var(--recom); }
-  .btn-report:hover { background: var(--recom); color: #fff; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
 
-  .layout { display: flex; height: calc(100vh - 56px); }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: .04em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  .sidebar {
-    width: 220px;
-    min-width: 220px;
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    overflow-y: auto;
-    padding: 16px 0;
-  }
-  .sidebar-section {
-    padding: 0 16px;
-    margin-bottom: 20px;
-  }
-  .sidebar-label {
-    font-size: 9px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 8px;
-    padding: 0 4px;
-  }
-  .nav-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 8px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background .12s;
-    color: var(--text-dim);
-    font-size: 12px;
-  }
-  .nav-item:hover { background: var(--border); color: var(--text); }
-  .nav-item.active { background: rgba(79,142,247,.15); color: var(--accent); }
-  .nav-item .dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .nav-item .count {
-    margin-left: auto;
-    font-size: 10px;
-    color: var(--muted);
-  }
+    .logo-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: .08em;
+    }
 
-  .main { flex: 1; overflow-y: auto; padding: 24px; }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
 
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-  .stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 16px;
-  }
-  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
-  .stat-value { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; }
-  .stat-sub { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all .15s;
+      background: transparent;
+      color: var(--text-dim);
+    }
 
-  .progress-bar-wrap {
-    background: var(--border);
-    border-radius: 4px;
-    height: 6px;
-    overflow: hidden;
-    margin-top: 8px;
-  }
-  .progress-bar {
-    height: 100%;
-    border-radius: 4px;
-    transition: width .4s ease;
-  }
+    .btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
 
-  .dim-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 12px;
-    margin-bottom: 24px;
-  }
-  .dim-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-    cursor: pointer;
-    transition: border-color .15s;
-  }
-  .dim-card:hover { border-color: var(--accent); }
-  .dim-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .dim-card-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
-  .dim-card-num { font-size: 10px; color: var(--muted); }
-  .dim-mini-bars { display: flex; gap: 3px; }
-  .dim-mini-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
-  .dim-mini-fill { height: 100%; border-radius: 2px; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
-  .criteria-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .criteria-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 18px;
-    font-weight: 800;
-  }
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
-  .filter-chip {
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    border: 1px solid var(--border);
-    cursor: pointer;
-    color: var(--text-dim);
-    transition: all .12s;
-    background: transparent;
-    font-family: 'DM Mono', monospace;
-  }
-  .filter-chip:hover, .filter-chip.active { color: var(--text); }
-  .filter-chip[data-val="all"].active { border-color: var(--text); background: var(--border); }
-  .filter-chip[data-val="atende"].active { border-color: var(--green); color: var(--green); background: rgba(30,201,122,.08); }
-  .filter-chip[data-val="nao_atende"].active { border-color: var(--red); color: var(--red); background: rgba(240,92,92,.08); }
-  .filter-chip[data-val="a_verificar"].active { border-color: var(--yellow); color: var(--yellow); background: rgba(245,184,0,.08); }
-  .filter-chip[data-val="pendente"].active { border-color: var(--muted); color: var(--muted); background: rgba(90,100,128,.1); }
-  .filter-chip[data-val="essencial"].active { border-color: var(--essen); color: var(--essen); }
-  .filter-chip[data-val="obrigatorio"].active { border-color: var(--obrig); color: var(--obrig); }
-  .filter-chip[data-val="recomendado"].active { border-color: var(--recom); color: var(--recom); }
+    .btn-primary:hover {
+      background: #3a7de8;
+    }
 
-  .search-input {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    color: var(--text);
-    font-family: 'DM Mono', monospace;
-    font-size: 12px;
-    padding: 7px 12px;
-    outline: none;
-    width: 240px;
-    transition: border-color .15s;
-  }
-  .search-input:focus { border-color: var(--accent); }
-  .search-input::placeholder { color: var(--muted); }
+    .btn-danger {
+      color: var(--red);
+      border-color: #3a2020;
+    }
 
-  .criterion-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 8px;
-    overflow: hidden;
-    transition: border-color .15s;
-  }
-  .criterion-card.status-atende { border-left: 3px solid var(--green); }
-  .criterion-card.status-nao_atende { border-left: 3px solid var(--red); }
-  .criterion-card.status-a_verificar { border-left: 3px solid var(--yellow); }
-  .criterion-card.status-pendente { border-left: 3px solid var(--border); }
+    .btn-danger:hover {
+      background: #3a2020;
+    }
 
-  .criterion-head {
-    display: flex;
-    align-items: center;
-    padding: 12px 16px;
-    gap: 12px;
-    cursor: pointer;
-    user-select: none;
-  }
-  .criterion-id {
-    font-size: 11px;
-    color: var(--muted);
-    min-width: 36px;
-    font-weight: 500;
-  }
-  .criterion-text {
-    flex: 1;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--text);
-  }
-  .criterion-badges { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-  .badge {
-    font-size: 9px;
-    padding: 2px 7px;
-    border-radius: 3px;
-    font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-  }
-  .badge-essencial { background: rgba(245,184,0,.15); color: var(--essen); }
-  .badge-obrigatorio { background: rgba(79,142,247,.15); color: var(--obrig); }
-  .badge-recomendado { background: rgba(124,92,228,.15); color: var(--recom); }
+    .btn-report {
+      background: rgba(124, 92, 228, .15);
+      color: var(--recom);
+      border-color: var(--recom);
+    }
 
-  .status-btn {
-    border: none;
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 10px;
-    font-family: 'DM Mono', monospace;
-    cursor: pointer;
-    transition: all .12s;
-    font-weight: 500;
-  }
-  .status-btn.s-atende { background: rgba(30,201,122,.15); color: var(--green); }
-  .status-btn.s-nao_atende { background: rgba(240,92,92,.15); color: var(--red); }
-  .status-btn.s-a_verificar { background: rgba(245,184,0,.15); color: var(--yellow); }
-  .status-btn.s-pendente { background: var(--border); color: var(--muted); }
+    .btn-report:hover {
+      background: var(--recom);
+      color: #fff;
+    }
 
-  .expand-icon {
-    color: var(--muted);
-    font-size: 10px;
-    transition: transform .2s;
-    flex-shrink: 0;
-  }
-  .criterion-card.open .expand-icon { transform: rotate(90deg); }
+    .layout {
+      display: flex;
+      height: calc(100vh - 56px);
+    }
 
-  .criterion-body {
-    display: none;
-    padding: 0 16px 16px;
-    border-top: 1px solid var(--border);
-  }
-  .criterion-card.open .criterion-body { display: block; }
+    .sidebar {
+      width: 220px;
+      min-width: 220px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 16px 0;
+    }
 
-  .body-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .body-grid.full { grid-template-columns: 1fr; }
+    .sidebar-section {
+      padding: 0 16px;
+      margin-bottom: 20px;
+    }
 
-  .field-label {
-    font-size: 9px;
-    text-transform: uppercase;
-    letter-spacing: .1em;
-    color: var(--muted);
-    margin-bottom: 5px;
-  }
-  .field-input {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--text);
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    padding: 7px 10px;
-    outline: none;
-    width: 100%;
-    transition: border-color .15s;
-  }
-  .field-input:focus { border-color: var(--accent); }
-  .field-input::placeholder { color: var(--muted); }
-  textarea.field-input { resize: vertical; min-height: 120px; }
+    .sidebar-label {
+      font-size: 9px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
 
-  .status-radio-group {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-top: 4px;
-  }
-  .status-radio {
-    font-size: 11px;
-    padding: 5px 12px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    cursor: pointer;
-    transition: all .12s;
-    color: var(--muted);
-    background: transparent;
-    font-family: 'DM Mono', monospace;
-  }
-  .status-radio:hover { background: var(--border); }
-  .status-radio.sel-atende { background: rgba(30,201,122,.15); border-color: var(--green); color: var(--green); }
-  .status-radio.sel-nao_atende { background: rgba(240,92,92,.15); border-color: var(--red); color: var(--red); }
-  .status-radio.sel-a_verificar { background: rgba(245,184,0,.15); border-color: var(--yellow); color: var(--yellow); }
-  .status-radio.sel-pendente { background: var(--border); border-color: var(--muted); color: var(--text); }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background .12s;
+      color: var(--text-dim);
+      font-size: 12px;
+    }
 
-  .description-box {
-    margin-top: 10px;
-    padding: 10px 12px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 11px;
-    color: var(--text-dim);
-    line-height: 1.6;
-    max-height: 100px;
-    overflow-y: auto;
-  }
+    .nav-item:hover {
+      background: var(--border);
+      color: var(--text);
+    }
 
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 16px;
-    font-size: 12px;
-    z-index: 999;
-    transform: translateY(20px);
-    opacity: 0;
-    transition: all .2s;
-    pointer-events: none;
-  }
-  .toast.show { transform: translateY(0); opacity: 1; }
-  .toast.ok { border-color: var(--green); color: var(--green); }
-  .toast.warn { border-color: var(--yellow); color: var(--yellow); }
+    .nav-item.active {
+      background: rgba(79, 142, 247, .15);
+      color: var(--accent);
+    }
 
-  .modal-overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,.7);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 200;
-    display: none;
-  }
-  .modal-overlay.open { display: flex; }
-  .modal {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 24px;
-    width: 500px;
-    max-width: 95vw;
-    max-height: 85vh;
-    overflow-y: auto;
-  }
-  .modal h2 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; margin-bottom: 16px; }
-  .modal textarea {
-    width: 100%;
-    height: 300px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--text);
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    padding: 10px;
-    outline: none;
-    resize: none;
-  }
-  .modal-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+    .nav-item .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
 
-  .section-title {
-    font-family: 'Syne', sans-serif;
-    font-size: 16px;
-    font-weight: 800;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .section-title .num {
-    font-size: 10px;
-    color: var(--muted);
-    font-family: 'DM Mono', monospace;
-    font-weight: 400;
-  }
+    .nav-item .count {
+      margin-left: auto;
+      font-size: 10px;
+      color: var(--muted);
+    }
 
-  .view-hidden { display: none !important; }
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
 
-  ::-webkit-scrollbar { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
 
-  .empty-state {
-    text-align: center;
-    color: var(--muted);
-    padding: 60px 20px;
-    font-size: 13px;
-  }
-  .empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
 
-  .export-note { font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .stat-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 6px;
+    }
 
-  .counter-bar {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 16px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-  }
-  .counter-item { display: flex; align-items: center; gap: 6px; font-size: 11px; }
-  .counter-dot { width: 8px; height: 8px; border-radius: 50%; }
-  .evidence-box { margin-top: 10px; padding: 10px; background: rgba(79,142,247,.05); border: 1px dashed var(--border); border-radius: 7px; }
-  .evidence-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
-  .evidence-thumb { position: relative; width: 106px; height: 78px; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; background: var(--bg); }
-  .evidence-thumb img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
-  .evidence-remove { position: absolute; top: 3px; right: 3px; width: 19px; height: 19px; border: 0; border-radius: 50%; background: rgba(0,0,0,.8); color: #fff; cursor: pointer; line-height: 18px; }
-  .report-meta { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
-  .report-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
-  @media (max-width: 700px) { .header-actions #global-index, .header-actions .search-input { display:none !important; } .report-meta { grid-template-columns:1fr; } }
-</style>
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    .stat-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .progress-bar-wrap {
+      background: var(--border);
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width .4s ease;
+    }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .dim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+
+    .dim-card:hover {
+      border-color: var(--accent);
+    }
+
+    .dim-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .dim-card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .dim-card-num {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .dim-mini-bars {
+      display: flex;
+      gap: 3px;
+    }
+
+    .dim-mini-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .dim-mini-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    .criteria-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .criteria-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      color: var(--text-dim);
+      transition: all .12s;
+      background: transparent;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .filter-chip:hover,
+    .filter-chip.active {
+      color: var(--text);
+    }
+
+    .filter-chip[data-val="all"].active {
+      border-color: var(--text);
+      background: var(--border);
+    }
+
+    .filter-chip[data-val="atende"].active {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(30, 201, 122, .08);
+    }
+
+    .filter-chip[data-val="nao_atende"].active {
+      border-color: var(--red);
+      color: var(--red);
+      background: rgba(240, 92, 92, .08);
+    }
+
+    .filter-chip[data-val="a_verificar"].active {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: rgba(245, 184, 0, .08);
+    }
+
+    .filter-chip[data-val="pendente"].active {
+      border-color: var(--muted);
+      color: var(--muted);
+      background: rgba(90, 100, 128, .1);
+    }
+
+    .filter-chip[data-val="essencial"].active {
+      border-color: var(--essen);
+      color: var(--essen);
+    }
+
+    .filter-chip[data-val="obrigatorio"].active {
+      border-color: var(--obrig);
+      color: var(--obrig);
+    }
+
+    .filter-chip[data-val="recomendado"].active {
+      border-color: var(--recom);
+      color: var(--recom);
+    }
+
+    .search-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      padding: 7px 12px;
+      outline: none;
+      width: 240px;
+      transition: border-color .15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .criterion-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      transition: border-color .15s;
+    }
+
+    .criterion-card.status-atende {
+      border-left: 3px solid var(--green);
+    }
+
+    .criterion-card.status-nao_atende {
+      border-left: 3px solid var(--red);
+    }
+
+    .criterion-card.status-a_verificar {
+      border-left: 3px solid var(--yellow);
+    }
+
+    .criterion-card.status-pendente {
+      border-left: 3px solid var(--border);
+    }
+
+    .criterion-head {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .criterion-id {
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 36px;
+      font-weight: 500;
+    }
+
+    .criterion-text {
+      flex: 1;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .criterion-badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 9px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .badge-essencial {
+      background: rgba(245, 184, 0, .15);
+      color: var(--essen);
+    }
+
+    .badge-obrigatorio {
+      background: rgba(79, 142, 247, .15);
+      color: var(--obrig);
+    }
+
+    .badge-recomendado {
+      background: rgba(124, 92, 228, .15);
+      color: var(--recom);
+    }
+
+    .status-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+      cursor: pointer;
+      transition: all .12s;
+      font-weight: 500;
+    }
+
+    .status-btn.s-atende {
+      background: rgba(30, 201, 122, .15);
+      color: var(--green);
+    }
+
+    .status-btn.s-nao_atende {
+      background: rgba(240, 92, 92, .15);
+      color: var(--red);
+    }
+
+    .status-btn.s-a_verificar {
+      background: rgba(245, 184, 0, .15);
+      color: var(--yellow);
+    }
+
+    .status-btn.s-pendente {
+      background: var(--border);
+      color: var(--muted);
+    }
+
+    .expand-icon {
+      color: var(--muted);
+      font-size: 10px;
+      transition: transform .2s;
+      flex-shrink: 0;
+    }
+
+    .criterion-card.open .expand-icon {
+      transform: rotate(90deg);
+    }
+
+    .criterion-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .criterion-card.open .criterion-body {
+      display: block;
+    }
+
+    .body-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .body-grid.full {
+      grid-template-columns: 1fr;
+    }
+
+    .field-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 7px 10px;
+      outline: none;
+      width: 100%;
+      transition: border-color .15s;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+    }
+
+    .field-input::placeholder {
+      color: var(--muted);
+    }
+
+    textarea.field-input {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .status-radio-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .status-radio {
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all .12s;
+      color: var(--muted);
+      background: transparent;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .status-radio:hover {
+      background: var(--border);
+    }
+
+    .status-radio.sel-atende {
+      background: rgba(30, 201, 122, .15);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .status-radio.sel-nao_atende {
+      background: rgba(240, 92, 92, .15);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .status-radio.sel-a_verificar {
+      background: rgba(245, 184, 0, .15);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .status-radio.sel-pendente {
+      background: var(--border);
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    .description-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 12px;
+      z-index: 999;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all .2s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.ok {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .toast.warn {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      display: none;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      width: 500px;
+      max-width: 95vw;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .modal textarea {
+      width: 100%;
+      height: 300px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 10px;
+      outline: none;
+      resize: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title .num {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-weight: 400;
+    }
+
+    .view-hidden {
+      display: none !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 60px 20px;
+      font-size: 13px;
+    }
+
+    .empty-state .icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .export-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .counter-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .counter-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .counter-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .evidence-box {
+      margin-top: 10px;
+      padding: 10px;
+      background: rgba(79, 142, 247, .05);
+      border: 1px dashed var(--border);
+      border-radius: 7px;
+    }
+
+    .evidence-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .evidence-thumb {
+      position: relative;
+      width: 106px;
+      height: 78px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .evidence-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+
+    .evidence-remove {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 19px;
+      height: 19px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, .8);
+      color: #fff;
+      cursor: pointer;
+      line-height: 18px;
+    }
+
+    .report-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .report-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) {
+
+      .header-actions #global-index,
+      .header-actions .search-input {
+        display: none !important;
+      }
+
+      .report-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">
-    <span>PNTP</span>
-    <span class="logo-badge">DEFENSORIA</span>
-    <span style="color:var(--muted); font-weight:400; font-size:12px;">Auditoria de Transparência</span>
-  </div>
-  <div class="header-actions">
-    <div id="global-index" style="font-weight:bold; color:var(--text); margin-right:20px; display:flex; align-items:center; gap:8px;">
-      Índice Global: <span id="global-index-val" style="font-size:18px; color:var(--accent);">0%</span>
+  <header>
+    <div class="logo">
+      <span>PNTP</span>
+      <span class="logo-badge">DEFENSORIA</span>
+      <span style="color:var(--muted); font-weight:400; font-size:12px;">Auditoria de Transparência</span>
     </div>
-    <input class="search-input" id="globalSearch" placeholder="🔍  Buscar critério…" oninput="applyFilters()">
-    <button class="btn" onclick="openImport()">Importar</button>
-    <button class="btn btn-primary" onclick="exportData()">Exportar CSV</button>
-    <button class="btn btn-report" onclick="openFinalReport()">Finalizar relatório</button>
-    <button class="btn btn-danger" onclick="confirmReset()">Resetar</button>
-  </div>
-</header>
+    <div class="header-actions">
+      <div id="global-index"
+        style="font-weight:bold; color:var(--text); margin-right:20px; display:flex; align-items:center; gap:8px;">
+        Índice Global: <span id="global-index-val" style="font-size:18px; color:var(--accent);">0%</span>
+      </div>
+      <input class="search-input" id="globalSearch" placeholder="🔍  Buscar critério…" oninput="applyFilters()">
+      <button class="btn" onclick="openImport()">Importar</button>
+      <button class="btn btn-primary" onclick="exportData()">Exportar CSV</button>
+      <button class="btn btn-report" onclick="openFinalReport()">Finalizar relatório</button>
+      <button class="btn btn-danger" onclick="confirmReset()">Resetar</button>
+    </div>
+  </header>
 
-<div class="layout">
-  <nav class="sidebar">
-    <div class="sidebar-section">
-      <div class="sidebar-label">Visão Geral</div>
-      <div class="nav-item active" onclick="showView('dashboard', this)">
-        <span class="dot" style="background:var(--accent)"></span>
-        Dashboard
+  <div class="layout">
+    <nav class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Visão Geral</div>
+        <div class="nav-item active" onclick="showView('dashboard', this)">
+          <span class="dot" style="background:var(--accent)"></span>
+          Dashboard
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Matriz Comum</div>
+        <div id="nav-dims"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Específica</div>
+        <div class="nav-item" onclick="showView('dim-24', this)" id="nav-24">
+          <span class="dot" style="background:var(--recom)"></span>
+          24. Atividades Finalísticas
+          <span class="count" id="cnt-24">—</span>
+        </div>
+      </div>
+    </nav>
+
+    <main class="main" id="mainContent">
+      <div id="view-dashboard">
+        <div class="section-title" style="margin-bottom:20px">
+          Dashboard
+          <span class="num" id="lastSave"></span>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="section-title">Progresso por Dimensão</div>
+        <div class="dim-grid" id="dimGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-overlay" id="importModal">
+    <div class="modal">
+      <h2>Importar Dados</h2>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Cole o JSON exportado anteriormente:</p>
+      <textarea id="importText" placeholder='{"criterios":{...}}'></textarea>
+      <p class="export-note">⚠ Isso substituirá todos os dados atuais.</p>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeImport()">Cancelar</button>
+        <button class="btn btn-primary" onclick="doImport()">Importar</button>
       </div>
     </div>
-    <div class="sidebar-section">
-      <div class="sidebar-label">Matriz Comum</div>
-      <div id="nav-dims"></div>
-    </div>
-    <div class="sidebar-section">
-      <div class="sidebar-label">Específica</div>
-      <div class="nav-item" onclick="showView('dim-24', this)" id="nav-24">
-        <span class="dot" style="background:var(--recom)"></span>
-        24. Atividades Finalísticas
-        <span class="count" id="cnt-24">—</span>
+  </div>
+
+  <div class="modal-overlay" id="finalReportModal">
+    <div class="modal" style="width:680px">
+      <h2>Finalizar relatório de auditoria</h2>
+      <p style="font-size:11px;color:var(--text-dim);line-height:1.6;margin-bottom:14px">O relatório seguirá o padrão
+        oficial PNTP com capa, resumo por dimensão, e detalhamento de cada critério com evidências.</p>
+      <div class="report-meta">
+        <div>
+          <div class="field-label">Órgão / entidade auditada</div><input id="reportEntity" class="field-input"
+            placeholder="Ex.: Defensoria Pública do Estado">
+        </div>
+        <div>
+          <div class="field-label">URL do site ou portal auditado</div><input id="reportPortal" class="field-input"
+            placeholder="https://...">
+        </div>
+        <div>
+          <div class="field-label">Auditor(a) / responsável</div><input id="reportAuditor" class="field-input"
+            placeholder="Nome do responsável">
+        </div>
+        <div>
+          <div class="field-label">Período ou data da auditoria</div><input id="reportDate" class="field-input"
+            type="date">
+        </div>
+      </div>
+      <div class="field-label">Escopo / observação geral</div>
+      <textarea id="reportScope" class="field-input" style="min-height:75px"
+        placeholder="Ex.: Auditoria do portal de transparência e do site institucional."></textarea>
+      <div class="report-actions">
+        <button class="btn" onclick="closeFinalReport()">Cancelar</button>
+        <button class="btn" onclick="downloadFinalReport('txt')">Baixar TXT estruturado</button>
+        <button class="btn btn-primary" onclick="downloadFinalReport('doc')">Baixar documento (.doc)</button>
+        <button class="btn btn-report" onclick="downloadFinalReport('pdf')">Gerar PDF</button>
       </div>
     </div>
-  </nav>
-
-  <main class="main" id="mainContent">
-    <div id="view-dashboard">
-      <div class="section-title" style="margin-bottom:20px">
-        Dashboard
-        <span class="num" id="lastSave"></span>
-      </div>
-      <div class="stats-grid" id="statsGrid"></div>
-      <div class="section-title">Progresso por Dimensão</div>
-      <div class="dim-grid" id="dimGrid"></div>
-    </div>
-  </main>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<div class="modal-overlay" id="importModal">
-  <div class="modal">
-    <h2>Importar Dados</h2>
-    <p style="font-size:11px;color:var(--muted);margin-bottom:12px">Cole o JSON exportado anteriormente:</p>
-    <textarea id="importText" placeholder='{"criterios":{...}}'></textarea>
-    <p class="export-note">⚠ Isso substituirá todos os dados atuais.</p>
-    <div class="modal-actions">
-      <button class="btn" onclick="closeImport()">Cancelar</button>
-      <button class="btn btn-primary" onclick="doImport()">Importar</button>
-    </div>
   </div>
-</div>
 
-<div class="modal-overlay" id="finalReportModal">
-  <div class="modal" style="width:680px">
-    <h2>Finalizar relatório de auditoria</h2>
-    <p style="font-size:11px;color:var(--text-dim);line-height:1.6;margin-bottom:14px">O relatório reunirá os critérios avaliados, status, URLs, achados, sugestões, observações e evidências anexadas. Para PDF, a janela de impressão será aberta para você escolher “Salvar como PDF”.</p>
-    <div class="report-meta">
-      <div><div class="field-label">Órgão / entidade auditada</div><input id="reportEntity" class="field-input" placeholder="Ex.: Defensoria Pública do Estado"></div>
-      <div><div class="field-label">URL do site ou portal auditado</div><input id="reportPortal" class="field-input" placeholder="https://..."></div>
-      <div><div class="field-label">Auditor(a) / responsável</div><input id="reportAuditor" class="field-input" placeholder="Nome do responsável"></div>
-      <div><div class="field-label">Período ou data da auditoria</div><input id="reportDate" class="field-input" type="date"></div>
-    </div>
-    <div class="field-label">Escopo / observação geral</div>
-    <textarea id="reportScope" class="field-input" style="min-height:75px" placeholder="Ex.: Auditoria do portal de transparência e do site institucional."></textarea>
-    <div class="report-actions">
-      <button class="btn" onclick="closeFinalReport()">Cancelar</button>
-      <button class="btn" onclick="downloadFinalReport('txt')">Baixar TXT estruturado</button>
-      <button class="btn btn-primary" onclick="downloadFinalReport('doc')">Baixar documento (.doc)</button>
-      <button class="btn btn-report" onclick="downloadFinalReport('pdf')">Gerar PDF</button>
-    </div>
-  </div>
-</div>
+  <script>
+    const DIMENSIONS = [
+      {
+        id: 1, code: "dim-1", title: "Informações Prioritárias",
+        criteria: [
+          { id: "1.1", text: "Possui sítio oficial próprio na internet?", class: "essencial", items: ["disponibilidade"], desc: "Os Poderes e órgãos devem manter sítio oficial próprio na internet. A inexistência impede a avaliação dos demais critérios (índice 0%)." },
+          { id: "1.2", text: "Possui portal da transparência próprio ou compartilhado na internet?", class: "essencial", items: ["disponibilidade"], desc: "Deve existir link, atalho ou redirecionamento para seção específica com conteúdo de transparência ativa e passiva." },
+          { id: "1.3", text: "O acesso ao portal transparência está visível na capa do site?", class: "obrigatorio", items: ["disponibilidade"], desc: "O link para o portal deve estar na página inicial com no máximo um clique." },
+          { id: "1.4", text: "O site e o portal contêm ferramenta de pesquisa de conteúdo que permita o acesso à informação?", class: "obrigatorio", items: ["disponibilidade"], desc: "Ferramenta de busca interna com resultados relevantes, visível na capa do site e no portal." },
+        ]
+      },
+      {
+        id: 2, code: "dim-2", title: "Informações Institucionais",
+        criteria: [
+          { id: "2.1", text: "Divulga a estrutura organizacional e a norma que a institui/altera?", class: "obrigatorio", items: ["disponibilidade"], desc: "Deve constar a íntegra da norma que institui a estrutura e organograma com relação hierárquica das unidades, incluindo estrutura da Defensoria e suas unidades." },
+          { id: "2.2", text: "Divulga competências e/ou atribuições?", class: "obrigatorio", items: ["disponibilidade"], desc: "Descrição das competências, identificando as áreas de atuação da Defensoria Pública." },
+          { id: "2.3", text: "Identifica o nome dos atuais responsáveis pela gestão do Poder/Órgão?", class: "obrigatorio", items: ["disponibilidade"], desc: "Identificação dos integrantes da Mesa Diretora, Defensores Públicos e ocupantes de cargos de gestão." },
+          { id: "2.4", text: "Divulga os endereços, telefones e e-mails institucionais?", class: "obrigatorio", items: ["disponibilidade"], desc: "Divulgação do endereço, telefone e e-mail da Defensoria Pública e seus respectivos núcleos." },
+          { id: "2.5", text: "Divulga o horário de atendimento?", class: "obrigatorio", items: ["disponibilidade"], desc: "Referência ao horário do expediente da Defensoria Pública e seus Núcleos." },
+          { id: "2.6", text: "Divulga os atos normativos próprios?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "Portarias, resoluções, instruções e demais atos expedidos diretamente pela Defensoria. Filtro mínimo: tipo de ato, ano e palavra-chave." },
+          { id: "2.7", text: "Divulga as perguntas e respostas mais frequentes (FAQ)?", class: "obrigatorio", items: ["disponibilidade"], desc: "Seção com perguntas e respostas relacionadas às atividades e serviços da Defensoria. Pode ter terminologia FAQ ou Perguntas Frequentes." },
+          { id: "2.8", text: "Participa em redes sociais e apresenta link de acesso no sítio?", class: "recomendado", items: ["disponibilidade"], desc: "Links para redes sociais (Facebook, Instagram, Twitter etc.) na página principal." },
+          { id: "2.9", text: "Inclui botão do Radar da Transparência Pública no site ou portal?", class: "recomendado", items: ["disponibilidade"], desc: "Link direto para radardatransparencia.atricon.org.br em local visível na página inicial." },
+        ]
+      },
+      {
+        id: 3, code: "dim-3", title: "Receita",
+        criteria: [
+          { id: "3.1", text: "Divulga as receitas do Poder ou órgão, evidenciando previsão e realização?", class: "essencial", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Receita prevista e realizada em arquivo/página única. Para Defensoria: valor mensal dos duodécimos fixados e recebidos. Atualidade: máximo 30 dias. Filtro mínimo: exercício (ano) e mês." },
+        ]
+      },
+      {
+        id: 4, code: "dim-4", title: "Despesa",
+        criteria: [
+          { id: "4.1", text: "Divulga o total das despesas empenhadas, liquidadas e pagas?", class: "essencial", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Total empenhado, liquidado e pago em página/arquivo único. Atualidade: máximo 30 dias. Filtro mínimo: exercício (ano), mês ou período." },
+          { id: "4.2", text: "Divulga as despesas por classificação orçamentária?", class: "essencial", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Classificação por unidade orçamentária, função, subfunção, natureza da despesa e fonte dos recursos. Filtro mínimo: exercício, mês/período, classificação orçamentária." },
+          { id: "4.3", text: "Possibilita consulta de empenhos com detalhes do beneficiário, valor, bem/serviço e licitação originária?", class: "essencial", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "A partir do empenho: credor, valor, objeto e procedimento licitatório. Filtro mínimo: número do empenho, CPF/CNPJ do credor, mês, exercício." },
+        ]
+      },
+      {
+        id: 5, code: "dim-5", title: "Convênios e Transferências",
+        criteria: [
+          { id: "5.1", text: "Divulga as transferências voluntárias recebidas (convênios/acordos)?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Número/ano do convênio, órgão repassador, objeto, valor total, valor recebido, vigência e inteiro teor. Filtro mínimo: exercício (ano)." },
+          { id: "5.2", text: "Divulga as transferências realizadas (convênios/acordos)?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Beneficiário, número/ano, objeto, valor total, valor concedido, vigência e inteiro teor. Filtro mínimo: exercício (ano)." },
+          { id: "5.3", text: "Divulga acordos firmados que não envolvam transferência de recursos?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Partes, número/ano, objeto, vigência, obrigações ajustadas e inteiro teor. Filtro mínimo: exercício (ano)." },
+        ]
+      },
+      {
+        id: 6, code: "dim-6", title: "Recursos Humanos",
+        criteria: [
+          { id: "6.1", text: "Divulga relação nominal dos servidores, cargos, lotações, datas de admissão/exoneração e carga horária?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Tabela com nome, cargo/função, lotação, data de admissão, data de exoneração/inativação e carga horária. Filtro mínimo: nome." },
+          { id: "6.2", text: "Divulga a remuneração nominal de cada servidor/autoridade/Membro?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Relação com nome, cargo e remuneração. Vedada consulta apenas individualizada. Filtro mínimo: nome, mês e ano." },
+          { id: "6.3", text: "Divulga a tabela com o padrão remuneratório dos cargos e funções?", class: "obrigatorio", items: ["disponibilidade", "atualidade"], desc: "Tabela com faixas salariais por cargo/função. Se não atualizada em 1 ano, informar que é a tabela vigente." },
+          { id: "6.4", text: "Divulga a lista de estagiários (nome, data contratação e término)?", class: "recomendado", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Nome completo, data de contratação e data de término. Atualidade: máximo 180 dias. Filtro mínimo: ano de contratação." },
+          { id: "6.5", text: "Publica lista dos terceirizados (nome, função e empresa empregadora)?", class: "recomendado", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Nome completo, função/atividade e nome da empresa empregadora. Atualidade: máximo 180 dias. Filtro mínimo: ano." },
+          { id: "6.6", text: "Divulga íntegra dos editais de concursos e seleções públicas?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "Íntegra dos editais de concursos e seleções para provimento de cargos. Atualidade: máximo 1 ano." },
+          { id: "6.7", text: "Divulga informações sobre demais atos dos concursos (lista de aprovados e nomeações)?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "filtro"], desc: "No mínimo lista de aprovados com classificações e nomeações. Pode estar hospedado no site da organizadora com link no portal." },
+        ]
+      },
+      {
+        id: 7, code: "dim-7", title: "Diárias",
+        criteria: [
+          { id: "7.1", text: "Divulga beneficiário, cargo, valor, número de diárias, período, motivo e destino?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Informações em destaque na seção específica (não apenas na seção de despesas). Filtro mínimo: nome, mês e ano." },
+          { id: "7.2", text: "Divulga tabela com valores das diárias dentro/fora do Estado e exterior?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "Tabela ou relação com valores conforme legislação local. Se não atualizada há mais de 1 ano, informar que é a versão vigente." },
+        ]
+      },
+      {
+        id: 8, code: "dim-8", title: "Licitações",
+        criteria: [
+          { id: "8.1", text: "Divulga relação das licitações em ordem sequencial com número, modalidade, objeto, data, valor e situação?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Tabela HTML com licitações e dispensas/inexigibilidades. Filtro mínimo: ano, mês, situação e modalidade." },
+          { id: "8.2", text: "Divulga a íntegra dos editais de licitação?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "Íntegra dos editais de certames em andamento e encerrados." },
+          { id: "8.3", text: "Divulga a íntegra dos demais documentos das fases interna e externa das licitações?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "TR/projeto básico, justificativa, pareceres, orçamento, atas, impugnações/recursos e homologação." },
+          { id: "8.4", text: "Divulga documentos dos processos de dispensa e inexigibilidade?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "TR, justificativa do fornecedor e preço, pareceres e ato de homologação (exceto dispensas de pequeno valor)." },
+          { id: "8.5", text: "Divulga a íntegra das Atas de Adesão – SRP (caronas)?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "Atas de adesão a registros de preços de outros entes (caronas)." },
+          { id: "8.6", text: "Divulga o plano de contratações anual?", class: "recomendado", items: ["disponibilidade", "atualidade"], desc: "Plano de contratações anual conforme art. 12, §1º da Lei 14.133/2021. Atualidade: máximo 1 ano." },
+          { id: "8.7", text: "Divulga relação de licitantes/contratados sancionados administrativamente?", class: "recomendado", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Nomes dos licitantes/contratados sancionados (art. 156, III e IV da Lei 14.133/2021)." },
+        ]
+      },
+      {
+        id: 9, code: "dim-9", title: "Contratos",
+        criteria: [
+          { id: "9.1", text: "Divulga relação dos contratos com contratado, valor, objeto, vigência e aditivos?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Contratos em ordem sequencial com resumo mínimo. Filtro mínimo: período." },
+          { id: "9.2", text: "Divulga o inteiro teor dos contratos e termos aditivos?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "Íntegra dos contratos e, se houver, dos termos aditivos." },
+          { id: "9.3", text: "Divulga relação/lista dos fiscais de cada contrato vigente e encerrado?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Relação com nome dos fiscais e contratos pelos quais são responsáveis. Não basta constar apenas no detalhe do contrato." },
+          { id: "9.4", text: "Divulga a ordem cronológica de pagamentos e justificativas de alterações?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Créditos listados por ordem cronológica, por categoria (bens, locações, serviços e obras). Publicação mensal." },
+        ]
+      },
+      {
+        id: 10, code: "dim-10", title: "Obras",
+        criteria: [
+          { id: "10.1", text: "Divulga informações sobre obras (objeto, situação, datas, empresa e percentual)?", class: "recomendado", items: ["disponibilidade", "atualidade", "gravacao", "filtro"], desc: "Tabela com objeto, situação, data início, data conclusão, empresa contratada e percentual concluído." },
+          { id: "10.2", text: "Divulga quantitativos e preços unitários e totais contratados?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "gravacao"], desc: "Quantitativos e preços unitários/totais contratados. Atualidade: até 25 dias úteis após assinatura do contrato." },
+          { id: "10.3", text: "Divulga os quantitativos executados e preços efetivamente pagos?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "gravacao"], desc: "Itens executados com unidade de medida, quantidade, valor unitário e total pago. Atualidade: até 45 dias úteis após conclusão do contrato." },
+          { id: "10.4", text: "Divulga relação de obras paralisadas (motivo, responsável e previsão de reinício)?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "gravacao", "filtro"], desc: "Obras paralisadas com motivo, responsável e data prevista de reinício. Em não havendo obras paralisadas, informar expressamente." },
+        ]
+      },
+      {
+        id: 11, code: "dim-11", title: "Planejamento e Prestação de Contas",
+        criteria: [
+          { id: "11.1", text: "Publica a Prestação de Contas do Ano Anterior (Balanço Geral)?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "Balanço Orçamentário, Financeiro, Patrimonial e DVP. Arquivo PDF deve ser pesquisável." },
+          { id: "11.2", text: "Divulga o Relatório de Gestão ou Atividades?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "Relatório do chefe do Poder/Órgão sobre a gestão no exercício anterior, em seção específica, com PDF pesquisável." },
+          { id: "11.3", text: "Divulga a íntegra da decisão da apreciação ou julgamento das contas pelo Tribunal de Contas?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica"], desc: "Resultado da apreciação/julgamento das contas. Aceita link para o site do TC. Indicar contas com apreciação pendente." },
+          { id: "11.5", text: "Divulga o Relatório de Gestão Fiscal (RGF)?", class: "essencial", items: ["disponibilidade", "atualidade", "serie_historica", "filtro"], desc: "RGF com todos os anexos obrigatórios. Atualidade: último quadrimestre exigível (prazo: 30 dias após encerramento do quadrimestre)." },
+          { id: "11.7", text: "Divulga o plano estratégico institucional?", class: "recomendado", items: ["disponibilidade"], desc: "Plano com objetivos estratégicos, indicadores e metas. Difere do PPA por ter visão de longo prazo." },
+        ]
+      },
+      {
+        id: 12, code: "dim-12", title: "Serviço de Informação ao Cidadão",
+        criteria: [
+          { id: "12.1", text: "Existe o SIC no site ou portal e indica a unidade/setor responsável?", class: "obrigatorio", items: ["disponibilidade"], desc: "Indicação da unidade responsável pelo SIC dentro da estrutura organizacional." },
+          { id: "12.2", text: "Indica endereço físico, telefone, e-mail e horário de funcionamento do SIC?", class: "obrigatorio", items: ["disponibilidade"], desc: "Endereço, telefone, e-mail e horário de funcionamento da unidade responsável pelo SIC." },
+          { id: "12.3", text: "Há possibilidade de envio de pedidos de informação de forma eletrônica (e-SIC)?", class: "obrigatorio", items: ["disponibilidade"], desc: "Formulário eletrônico para pedido de acesso à informação. Aceita plataforma Fala.BR com link direto." },
+          { id: "12.4", text: "A solicitação por e-SIC é simples (sem documentos, assinatura reconhecida, declaração)?", class: "obrigatorio", items: ["disponibilidade"], desc: "Vedada exigência de documentos, assinatura reconhecida, declaração de responsabilidade ou maioridade." },
+          { id: "12.5", text: "Divulga instrumento normativo local que regulamente a LAI?", class: "obrigatorio", items: ["disponibilidade"], desc: "Ato normativo local (legal ou infralegal) que regulamenta a Lei nº 12.527/2011, em local visível associado à transparência." },
+          { id: "12.6", text: "Divulga prazos de resposta, autoridades competentes e procedimento recursal no e-SIC?", class: "recomendado", items: ["disponibilidade"], desc: "Prazos de resposta (incluindo recursal), autoridades competentes e procedimento para pedido e recurso, de forma destacada." },
+          { id: "12.7", text: "Divulga relatório anual estatístico de pedidos (recebidos, atendidos, indeferidos e perfil)?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Relatório com quantidade de pedidos recebidos, atendidos e indeferidos, e informações genéricas sobre os solicitantes." },
+          { id: "12.8", text: "Divulga lista de documentos classificados por grau de sigilo?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Assunto, categoria (ultrassecreto/secreto/reservado), dispositivo legal e prazo. Se não houver, informar expressamente." },
+          { id: "12.9", text: "Divulga lista de informações desclassificadas nos últimos 12 meses?", class: "obrigatorio", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Informações antes sigilosas que passaram a ficar disponíveis. Se não houver, informar expressamente." },
+        ]
+      },
+      {
+        id: 13, code: "dim-13", title: "Acessibilidade",
+        criteria: [
+          { id: "13.1", text: "O site e o portal contêm símbolo de acessibilidade em destaque?", class: "obrigatorio", items: ["disponibilidade"], desc: "Símbolo de acessibilidade em destaque no site oficial e no portal de transparência." },
+          { id: "13.2", text: "O site e portal contêm exibição do 'caminho' de páginas (breadcrumb)?", class: "obrigatorio", items: ["disponibilidade"], desc: "Exibição do caminho de páginas percorridas pelo usuário (breadcrumb navigation)." },
+          { id: "13.3", text: "O site e portal contêm opção de alto contraste?", class: "obrigatorio", items: ["disponibilidade"], desc: "Opção de alto contraste para pessoas com baixa visão, invertendo o plano de cores." },
+          { id: "13.4", text: "O site e portal contêm ferramenta de redimensionamento de texto?", class: "obrigatorio", items: ["disponibilidade"], desc: "Ferramenta que permite aumentar/reduzir o tamanho do texto (zoom de página)." },
+          { id: "13.5", text: "Contém mapa do site institucional?", class: "recomendado", items: ["disponibilidade"], desc: "Mapa do site, geralmente no rodapé da página principal." },
+        ]
+      },
+      {
+        id: 14, code: "dim-14", title: "Ouvidorias",
+        criteria: [
+          { id: "14.1", text: "Há informações sobre o atendimento presencial da Ouvidoria (endereço, telefone, horário)?", class: "obrigatorio", items: ["disponibilidade"], desc: "Endereço, telefone e horário de funcionamento da Ouvidoria no portal." },
+          { id: "14.2", text: "Há canal eletrônico de acesso/interação com a ouvidoria?", class: "obrigatorio", items: ["disponibilidade"], desc: "Canal eletrônico para Sugestão, Elogio, Solicitação, Reclamação e Denúncia (diferente do e-SIC)." },
+          { id: "14.3", text: "Divulga Carta de Serviços ao Usuário?", class: "obrigatorio", items: ["disponibilidade"], desc: "Carta de Serviços com: serviços oferecidos, requisitos, etapas, prazo máximo, forma de prestação e canais de manifestação." },
+        ]
+      },
+      {
+        id: 15, code: "dim-15", title: "LGPD e Governo Digital",
+        criteria: [
+          { id: "15.1", text: "Identifica o encarregado pelo tratamento de dados pessoais e canal de comunicação?", class: "obrigatorio", items: ["disponibilidade"], desc: "Nome do encarregado/responsável pelo tratamento de dados pessoais e canal de comunicação (telefone e/ou e-mail)." },
+          { id: "15.2", text: "Publica Política de Privacidade e Proteção de Dados?", class: "recomendado", items: ["disponibilidade"], desc: "Política de Privacidade e Proteção de Dados adotada pelo Poder ou órgão." },
+          { id: "15.3", text: "Possibilita acesso a serviços públicos por meio digital sem necessidade de solicitação presencial?", class: "obrigatorio", items: ["disponibilidade"], desc: "Para Defensoria: agendamento de horários para atendimento digital, entre outros serviços." },
+          { id: "15.4", text: "Possibilita acesso automatizado em dados abertos e a página contém regras de utilização?", class: "obrigatorio", items: ["disponibilidade"], desc: "Pelo menos um caso de dados legível por máquina em formato aberto, com regras de utilização na página." },
+          { id: "15.5", text: "Regulamenta a Lei Federal nº 14.129/2021 (Governo Digital) e divulga a normativa?", class: "recomendado", items: ["disponibilidade"], desc: "Regulamentação local da Lei 14.129/2021 disponível em local de fácil acesso." },
+          { id: "15.6", text: "Realiza e divulga resultados de pesquisas de satisfação?", class: "obrigatorio", items: ["disponibilidade"], desc: "Resultados de pesquisas de satisfação aplicadas regularmente (anual, semestral ou por interação)." },
+        ]
+      },
+    ];
 
-<script>
-const DIMENSIONS = [
-  {
-    id: 1, code: "dim-1", title: "Informações Prioritárias",
-    criteria: [
-      { id:"1.1", text:"Possui sítio oficial próprio na internet?", class:"essencial", items:["disponibilidade"], desc:"Os Poderes e órgãos devem manter sítio oficial próprio na internet. A inexistência impede a avaliação dos demais critérios (índice 0%)." },
-      { id:"1.2", text:"Possui portal da transparência próprio ou compartilhado na internet?", class:"essencial", items:["disponibilidade"], desc:"Deve existir link, atalho ou redirecionamento para seção específica com conteúdo de transparência ativa e passiva." },
-      { id:"1.3", text:"O acesso ao portal transparência está visível na capa do site?", class:"obrigatorio", items:["disponibilidade"], desc:"O link para o portal deve estar na página inicial com no máximo um clique." },
-      { id:"1.4", text:"O site e o portal contêm ferramenta de pesquisa de conteúdo que permita o acesso à informação?", class:"obrigatorio", items:["disponibilidade"], desc:"Ferramenta de busca interna com resultados relevantes, visível na capa do site e no portal." },
-    ]
-  },
-  {
-    id: 2, code: "dim-2", title: "Informações Institucionais",
-    criteria: [
-      { id:"2.1", text:"Divulga a estrutura organizacional e a norma que a institui/altera?", class:"obrigatorio", items:["disponibilidade"], desc:"Deve constar a íntegra da norma que institui a estrutura e organograma com relação hierárquica das unidades, incluindo estrutura da Defensoria e suas unidades." },
-      { id:"2.2", text:"Divulga competências e/ou atribuições?", class:"obrigatorio", items:["disponibilidade"], desc:"Descrição das competências, identificando as áreas de atuação da Defensoria Pública." },
-      { id:"2.3", text:"Identifica o nome dos atuais responsáveis pela gestão do Poder/Órgão?", class:"obrigatorio", items:["disponibilidade"], desc:"Identificação dos integrantes da Mesa Diretora, Defensores Públicos e ocupantes de cargos de gestão." },
-      { id:"2.4", text:"Divulga os endereços, telefones e e-mails institucionais?", class:"obrigatorio", items:["disponibilidade"], desc:"Divulgação do endereço, telefone e e-mail da Defensoria Pública e seus respectivos núcleos." },
-      { id:"2.5", text:"Divulga o horário de atendimento?", class:"obrigatorio", items:["disponibilidade"], desc:"Referência ao horário do expediente da Defensoria Pública e seus Núcleos." },
-      { id:"2.6", text:"Divulga os atos normativos próprios?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Portarias, resoluções, instruções e demais atos expedidos diretamente pela Defensoria. Filtro mínimo: tipo de ato, ano e palavra-chave." },
-      { id:"2.7", text:"Divulga as perguntas e respostas mais frequentes (FAQ)?", class:"obrigatorio", items:["disponibilidade"], desc:"Seção com perguntas e respostas relacionadas às atividades e serviços da Defensoria. Pode ter terminologia FAQ ou Perguntas Frequentes." },
-      { id:"2.8", text:"Participa em redes sociais e apresenta link de acesso no sítio?", class:"recomendado", items:["disponibilidade"], desc:"Links para redes sociais (Facebook, Instagram, Twitter etc.) na página principal." },
-      { id:"2.9", text:"Inclui botão do Radar da Transparência Pública no site ou portal?", class:"recomendado", items:["disponibilidade"], desc:"Link direto para radardatransparencia.atricon.org.br em local visível na página inicial." },
-    ]
-  },
-  {
-    id: 3, code: "dim-3", title: "Receita",
-    criteria: [
-      { id:"3.1", text:"Divulga as receitas do Poder ou órgão, evidenciando previsão e realização?", class:"essencial", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Receita prevista e realizada em arquivo/página única. Para Defensoria: valor mensal dos duodécimos fixados e recebidos. Atualidade: máximo 30 dias. Filtro mínimo: exercício (ano) e mês." },
-    ]
-  },
-  {
-    id: 4, code: "dim-4", title: "Despesa",
-    criteria: [
-      { id:"4.1", text:"Divulga o total das despesas empenhadas, liquidadas e pagas?", class:"essencial", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Total empenhado, liquidado e pago em página/arquivo único. Atualidade: máximo 30 dias. Filtro mínimo: exercício (ano), mês ou período." },
-      { id:"4.2", text:"Divulga as despesas por classificação orçamentária?", class:"essencial", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Classificação por unidade orçamentária, função, subfunção, natureza da despesa e fonte dos recursos. Filtro mínimo: exercício, mês/período, classificação orçamentária." },
-      { id:"4.3", text:"Possibilita consulta de empenhos com detalhes do beneficiário, valor, bem/serviço e licitação originária?", class:"essencial", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"A partir do empenho: credor, valor, objeto e procedimento licitatório. Filtro mínimo: número do empenho, CPF/CNPJ do credor, mês, exercício." },
-    ]
-  },
-  {
-    id: 5, code: "dim-5", title: "Convênios e Transferências",
-    criteria: [
-      { id:"5.1", text:"Divulga as transferências voluntárias recebidas (convênios/acordos)?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Número/ano do convênio, órgão repassador, objeto, valor total, valor recebido, vigência e inteiro teor. Filtro mínimo: exercício (ano)." },
-      { id:"5.2", text:"Divulga as transferências realizadas (convênios/acordos)?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Beneficiário, número/ano, objeto, valor total, valor concedido, vigência e inteiro teor. Filtro mínimo: exercício (ano)." },
-      { id:"5.3", text:"Divulga acordos firmados que não envolvam transferência de recursos?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Partes, número/ano, objeto, vigência, obrigações ajustadas e inteiro teor. Filtro mínimo: exercício (ano)." },
-    ]
-  },
-  {
-    id: 6, code: "dim-6", title: "Recursos Humanos",
-    criteria: [
-      { id:"6.1", text:"Divulga relação nominal dos servidores, cargos, lotações, datas de admissão/exoneração e carga horária?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Tabela com nome, cargo/função, lotação, data de admissão, data de exoneração/inativação e carga horária. Filtro mínimo: nome." },
-      { id:"6.2", text:"Divulga a remuneração nominal de cada servidor/autoridade/Membro?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Relação com nome, cargo e remuneração. Vedada consulta apenas individualizada. Filtro mínimo: nome, mês e ano." },
-      { id:"6.3", text:"Divulga a tabela com o padrão remuneratório dos cargos e funções?", class:"obrigatorio", items:["disponibilidade","atualidade"], desc:"Tabela com faixas salariais por cargo/função. Se não atualizada em 1 ano, informar que é a tabela vigente." },
-      { id:"6.4", text:"Divulga a lista de estagiários (nome, data contratação e término)?", class:"recomendado", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Nome completo, data de contratação e data de término. Atualidade: máximo 180 dias. Filtro mínimo: ano de contratação." },
-      { id:"6.5", text:"Publica lista dos terceirizados (nome, função e empresa empregadora)?", class:"recomendado", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Nome completo, função/atividade e nome da empresa empregadora. Atualidade: máximo 180 dias. Filtro mínimo: ano." },
-      { id:"6.6", text:"Divulga íntegra dos editais de concursos e seleções públicas?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Íntegra dos editais de concursos e seleções para provimento de cargos. Atualidade: máximo 1 ano." },
-      { id:"6.7", text:"Divulga informações sobre demais atos dos concursos (lista de aprovados e nomeações)?", class:"obrigatorio", items:["disponibilidade","atualidade","filtro"], desc:"No mínimo lista de aprovados com classificações e nomeações. Pode estar hospedado no site da organizadora com link no portal." },
-    ]
-  },
-  {
-    id: 7, code: "dim-7", title: "Diárias",
-    criteria: [
-      { id:"7.1", text:"Divulga beneficiário, cargo, valor, número de diárias, período, motivo e destino?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Informações em destaque na seção específica (não apenas na seção de despesas). Filtro mínimo: nome, mês e ano." },
-      { id:"7.2", text:"Divulga tabela com valores das diárias dentro/fora do Estado e exterior?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Tabela ou relação com valores conforme legislação local. Se não atualizada há mais de 1 ano, informar que é a versão vigente." },
-    ]
-  },
-  {
-    id: 8, code: "dim-8", title: "Licitações",
-    criteria: [
-      { id:"8.1", text:"Divulga relação das licitações em ordem sequencial com número, modalidade, objeto, data, valor e situação?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Tabela HTML com licitações e dispensas/inexigibilidades. Filtro mínimo: ano, mês, situação e modalidade." },
-      { id:"8.2", text:"Divulga a íntegra dos editais de licitação?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Íntegra dos editais de certames em andamento e encerrados." },
-      { id:"8.3", text:"Divulga a íntegra dos demais documentos das fases interna e externa das licitações?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"TR/projeto básico, justificativa, pareceres, orçamento, atas, impugnações/recursos e homologação." },
-      { id:"8.4", text:"Divulga documentos dos processos de dispensa e inexigibilidade?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"TR, justificativa do fornecedor e preço, pareceres e ato de homologação (exceto dispensas de pequeno valor)." },
-      { id:"8.5", text:"Divulga a íntegra das Atas de Adesão – SRP (caronas)?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Atas de adesão a registros de preços de outros entes (caronas)." },
-      { id:"8.6", text:"Divulga o plano de contratações anual?", class:"recomendado", items:["disponibilidade","atualidade"], desc:"Plano de contratações anual conforme art. 12, §1º da Lei 14.133/2021. Atualidade: máximo 1 ano." },
-      { id:"8.7", text:"Divulga relação de licitantes/contratados sancionados administrativamente?", class:"recomendado", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Nomes dos licitantes/contratados sancionados (art. 156, III e IV da Lei 14.133/2021)." },
-    ]
-  },
-  {
-    id: 9, code: "dim-9", title: "Contratos",
-    criteria: [
-      { id:"9.1", text:"Divulga relação dos contratos com contratado, valor, objeto, vigência e aditivos?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Contratos em ordem sequencial com resumo mínimo. Filtro mínimo: período." },
-      { id:"9.2", text:"Divulga o inteiro teor dos contratos e termos aditivos?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Íntegra dos contratos e, se houver, dos termos aditivos." },
-      { id:"9.3", text:"Divulga relação/lista dos fiscais de cada contrato vigente e encerrado?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Relação com nome dos fiscais e contratos pelos quais são responsáveis. Não basta constar apenas no detalhe do contrato." },
-      { id:"9.4", text:"Divulga a ordem cronológica de pagamentos e justificativas de alterações?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Créditos listados por ordem cronológica, por categoria (bens, locações, serviços e obras). Publicação mensal." },
-    ]
-  },
-  {
-    id: 10, code: "dim-10", title: "Obras",
-    criteria: [
-      { id:"10.1", text:"Divulga informações sobre obras (objeto, situação, datas, empresa e percentual)?", class:"recomendado", items:["disponibilidade","atualidade","gravacao","filtro"], desc:"Tabela com objeto, situação, data início, data conclusão, empresa contratada e percentual concluído." },
-      { id:"10.2", text:"Divulga quantitativos e preços unitários e totais contratados?", class:"obrigatorio", items:["disponibilidade","atualidade","gravacao"], desc:"Quantitativos e preços unitários/totais contratados. Atualidade: até 25 dias úteis após assinatura do contrato." },
-      { id:"10.3", text:"Divulga os quantitativos executados e preços efetivamente pagos?", class:"obrigatorio", items:["disponibilidade","atualidade","gravacao"], desc:"Itens executados com unidade de medida, quantidade, valor unitário e total pago. Atualidade: até 45 dias úteis após conclusão do contrato." },
-      { id:"10.4", text:"Divulga relação de obras paralisadas (motivo, responsável e previsão de reinício)?", class:"obrigatorio", items:["disponibilidade","atualidade","gravacao","filtro"], desc:"Obras paralisadas com motivo, responsável e data prevista de reinício. Em não havendo obras paralisadas, informar expressamente." },
-    ]
-  },
-  {
-    id: 11, code: "dim-11", title: "Planejamento e Prestação de Contas",
-    criteria: [
-      { id:"11.1", text:"Publica a Prestação de Contas do Ano Anterior (Balanço Geral)?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Balanço Orçamentário, Financeiro, Patrimonial e DVP. Arquivo PDF deve ser pesquisável." },
-      { id:"11.2", text:"Divulga o Relatório de Gestão ou Atividades?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"Relatório do chefe do Poder/Órgão sobre a gestão no exercício anterior, em seção específica, com PDF pesquisável." },
-      { id:"11.3", text:"Divulga a íntegra da decisão da apreciação ou julgamento das contas pelo Tribunal de Contas?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica"], desc:"Resultado da apreciação/julgamento das contas. Aceita link para o site do TC. Indicar contas com apreciação pendente." },
-      { id:"11.5", text:"Divulga o Relatório de Gestão Fiscal (RGF)?", class:"essencial", items:["disponibilidade","atualidade","serie_historica","filtro"], desc:"RGF com todos os anexos obrigatórios. Atualidade: último quadrimestre exigível (prazo: 30 dias após encerramento do quadrimestre)." },
-      { id:"11.7", text:"Divulga o plano estratégico institucional?", class:"recomendado", items:["disponibilidade"], desc:"Plano com objetivos estratégicos, indicadores e metas. Difere do PPA por ter visão de longo prazo." },
-    ]
-  },
-  {
-    id: 12, code: "dim-12", title: "Serviço de Informação ao Cidadão",
-    criteria: [
-      { id:"12.1", text:"Existe o SIC no site ou portal e indica a unidade/setor responsável?", class:"obrigatorio", items:["disponibilidade"], desc:"Indicação da unidade responsável pelo SIC dentro da estrutura organizacional." },
-      { id:"12.2", text:"Indica endereço físico, telefone, e-mail e horário de funcionamento do SIC?", class:"obrigatorio", items:["disponibilidade"], desc:"Endereço, telefone, e-mail e horário de funcionamento da unidade responsável pelo SIC." },
-      { id:"12.3", text:"Há possibilidade de envio de pedidos de informação de forma eletrônica (e-SIC)?", class:"obrigatorio", items:["disponibilidade"], desc:"Formulário eletrônico para pedido de acesso à informação. Aceita plataforma Fala.BR com link direto." },
-      { id:"12.4", text:"A solicitação por e-SIC é simples (sem documentos, assinatura reconhecida, declaração)?", class:"obrigatorio", items:["disponibilidade"], desc:"Vedada exigência de documentos, assinatura reconhecida, declaração de responsabilidade ou maioridade." },
-      { id:"12.5", text:"Divulga instrumento normativo local que regulamente a LAI?", class:"obrigatorio", items:["disponibilidade"], desc:"Ato normativo local (legal ou infralegal) que regulamenta a Lei nº 12.527/2011, em local visível associado à transparência." },
-      { id:"12.6", text:"Divulga prazos de resposta, autoridades competentes e procedimento recursal no e-SIC?", class:"recomendado", items:["disponibilidade"], desc:"Prazos de resposta (incluindo recursal), autoridades competentes e procedimento para pedido e recurso, de forma destacada." },
-      { id:"12.7", text:"Divulga relatório anual estatístico de pedidos (recebidos, atendidos, indeferidos e perfil)?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Relatório com quantidade de pedidos recebidos, atendidos e indeferidos, e informações genéricas sobre os solicitantes." },
-      { id:"12.8", text:"Divulga lista de documentos classificados por grau de sigilo?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Assunto, categoria (ultrassecreto/secreto/reservado), dispositivo legal e prazo. Se não houver, informar expressamente." },
-      { id:"12.9", text:"Divulga lista de informações desclassificadas nos últimos 12 meses?", class:"obrigatorio", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Informações antes sigilosas que passaram a ficar disponíveis. Se não houver, informar expressamente." },
-    ]
-  },
-  {
-    id: 13, code: "dim-13", title: "Acessibilidade",
-    criteria: [
-      { id:"13.1", text:"O site e o portal contêm símbolo de acessibilidade em destaque?", class:"obrigatorio", items:["disponibilidade"], desc:"Símbolo de acessibilidade em destaque no site oficial e no portal de transparência." },
-      { id:"13.2", text:"O site e portal contêm exibição do 'caminho' de páginas (breadcrumb)?", class:"obrigatorio", items:["disponibilidade"], desc:"Exibição do caminho de páginas percorridas pelo usuário (breadcrumb navigation)." },
-      { id:"13.3", text:"O site e portal contêm opção de alto contraste?", class:"obrigatorio", items:["disponibilidade"], desc:"Opção de alto contraste para pessoas com baixa visão, invertendo o plano de cores." },
-      { id:"13.4", text:"O site e portal contêm ferramenta de redimensionamento de texto?", class:"obrigatorio", items:["disponibilidade"], desc:"Ferramenta que permite aumentar/reduzir o tamanho do texto (zoom de página)." },
-      { id:"13.5", text:"Contém mapa do site institucional?", class:"recomendado", items:["disponibilidade"], desc:"Mapa do site, geralmente no rodapé da página principal." },
-    ]
-  },
-  {
-    id: 14, code: "dim-14", title: "Ouvidorias",
-    criteria: [
-      { id:"14.1", text:"Há informações sobre o atendimento presencial da Ouvidoria (endereço, telefone, horário)?", class:"obrigatorio", items:["disponibilidade"], desc:"Endereço, telefone e horário de funcionamento da Ouvidoria no portal." },
-      { id:"14.2", text:"Há canal eletrônico de acesso/interação com a ouvidoria?", class:"obrigatorio", items:["disponibilidade"], desc:"Canal eletrônico para Sugestão, Elogio, Solicitação, Reclamação e Denúncia (diferente do e-SIC)." },
-      { id:"14.3", text:"Divulga Carta de Serviços ao Usuário?", class:"obrigatorio", items:["disponibilidade"], desc:"Carta de Serviços com: serviços oferecidos, requisitos, etapas, prazo máximo, forma de prestação e canais de manifestação." },
-    ]
-  },
-  {
-    id: 15, code: "dim-15", title: "LGPD e Governo Digital",
-    criteria: [
-      { id:"15.1", text:"Identifica o encarregado pelo tratamento de dados pessoais e canal de comunicação?", class:"obrigatorio", items:["disponibilidade"], desc:"Nome do encarregado/responsável pelo tratamento de dados pessoais e canal de comunicação (telefone e/ou e-mail)." },
-      { id:"15.2", text:"Publica Política de Privacidade e Proteção de Dados?", class:"recomendado", items:["disponibilidade"], desc:"Política de Privacidade e Proteção de Dados adotada pelo Poder ou órgão." },
-      { id:"15.3", text:"Possibilita acesso a serviços públicos por meio digital sem necessidade de solicitação presencial?", class:"obrigatorio", items:["disponibilidade"], desc:"Para Defensoria: agendamento de horários para atendimento digital, entre outros serviços." },
-      { id:"15.4", text:"Possibilita acesso automatizado em dados abertos e a página contém regras de utilização?", class:"obrigatorio", items:["disponibilidade"], desc:"Pelo menos um caso de dados legível por máquina em formato aberto, com regras de utilização na página." },
-      { id:"15.5", text:"Regulamenta a Lei Federal nº 14.129/2021 (Governo Digital) e divulga a normativa?", class:"recomendado", items:["disponibilidade"], desc:"Regulamentação local da Lei 14.129/2021 disponível em local de fácil acesso." },
-      { id:"15.6", text:"Realiza e divulga resultados de pesquisas de satisfação?", class:"obrigatorio", items:["disponibilidade"], desc:"Resultados de pesquisas de satisfação aplicadas regularmente (anual, semestral ou por interação)." },
-    ]
-  },
-];
-
-const DIM_ESPECIFICA = {
-  id: 24, code: "dim-24", title: "24. Atividades Finalísticas — Defensoria",
-  criteria: [
-    { id:"24.1", text:"Divulga a composição da Casa?", class:"recomendado", items:["disponibilidade"], desc:"Lista dos membros com indicação de onde atuam e funções desempenhadas. Boa prática: resumo do currículo." },
-    { id:"24.2", text:"Disponibiliza material informativo (cartilhas, requisitos, documentos para atendimento)?", class:"recomendado", items:["disponibilidade","atualidade","serie_historica","gravacao","filtro"], desc:"Cartilhas/boletins sobre direitos dos cidadãos, requisitos para atendimento e documentos exigidos. Atualidade: ano da pesquisa." },
-    { id:"24.3", text:"Disponibiliza informações sobre o atendimento (requisitos, documentos, agendamento)?", class:"recomendado", items:["disponibilidade"], desc:"Informações sobre requisitos e documentos para atendimento pela Defensoria, e procedimento para agendamento." },
-  ]
-};
-
-const ITEM_WEIGHTS = {
-  disponibilidade: 30,
-  atualidade: 30,
-  serie_historica: 20,
-  filtro: 10,
-  gravacao: 10,
-};
-
-// Regras PNTP 2026: o peso do nível mede a contribuição do critério no índice.
-const REQUIREMENT_MULTIPLIERS = { essencial: 2, obrigatorio: 1.5, recomendado: 1 };
-
-const STORAGE_KEY = "pntp_defensoria_v2";
-let state = loadState();
-
-function loadState() {
-  try {
-    const s = localStorage.getItem(STORAGE_KEY);
-    return s ? JSON.parse(s) : { criterios: {}, lastSave: null };
-  } catch(e) { return { criterios: {}, lastSave: null }; }
-}
-
-function saveState() {
-  state.lastSave = new Date().toISOString();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  updateLastSave();
-}
-
-function getCriterio(id) {
-  if (!state.criterios[id]) {
-    state.criterios[id] = { status: "pendente", url: "", notas: "", problema: "", sugestao: "", tipoProblema: "", evidencias: [], itemsStatus: {} };
-  }
-  if (!state.criterios[id].itemsStatus) {
-    state.criterios[id].itemsStatus = {};
-  }
-  return state.criterios[id];
-}
-
-function esc(value) {
-  return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-}
-
-function onEvidenceSelected(id, input, dimCode) {
-  const files = Array.from(input.files || []);
-  if (!files.length) return;
-  const invalid = files.find(file => !file.type.startsWith('image/'));
-  if (invalid) { showToast('Anexe apenas imagens de evidência.', 'warn'); input.value = ''; return; }
-  const cr = getCriterio(id);
-  let pending = files.length;
-  files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      cr.evidencias = cr.evidencias || [];
-      cr.evidencias.push({ name: file.name, data: reader.result });
-      pending--;
-      if (!pending) {
-        try { saveState(); renderDimView(dimCode); const card = document.getElementById('card-' + id.replace('.', '_')); if (card) card.classList.add('open'); }
-        catch (e) { showToast('Não foi possível salvar as imagens: reduza o tamanho dos prints.', 'warn'); }
-      }
+    const DIM_ESPECIFICA = {
+      id: 24, code: "dim-24", title: "24. Atividades Finalísticas — Defensoria",
+      criteria: [
+        { id: "24.1", text: "Divulga a composição da Casa?", class: "recomendado", items: ["disponibilidade"], desc: "Lista dos membros com indicação de onde atuam e funções desempenhadas. Boa prática: resumo do currículo." },
+        { id: "24.2", text: "Disponibiliza material informativo (cartilhas, requisitos, documentos para atendimento)?", class: "recomendado", items: ["disponibilidade", "atualidade", "serie_historica", "gravacao", "filtro"], desc: "Cartilhas/boletins sobre direitos dos cidadãos, requisitos para atendimento e documentos exigidos. Atualidade: ano da pesquisa." },
+        { id: "24.3", text: "Disponibiliza informações sobre o atendimento (requisitos, documentos, agendamento)?", class: "recomendado", items: ["disponibilidade"], desc: "Informações sobre requisitos e documentos para atendimento pela Defensoria, e procedimento para agendamento." },
+      ]
     };
-    reader.readAsDataURL(file);
-  });
-}
 
-function removeEvidence(id, index, dimCode) {
-  const cr = getCriterio(id);
-  cr.evidencias.splice(index, 1);
-  saveState();
-  renderDimView(dimCode);
-  const card = document.getElementById('card-' + id.replace('.', '_'));
-  if (card) card.classList.add('open');
-}
+    const ITEM_WEIGHTS = {
+      disponibilidade: 30,
+      atualidade: 30,
+      serie_historica: 20,
+      filtro: 10,
+      gravacao: 10,
+    };
 
-function getAllCriteria() {
-  const all = [];
-  DIMENSIONS.forEach(d => d.criteria.forEach(c => all.push(c)));
-  DIM_ESPECIFICA.criteria.forEach(c => all.push(c));
-  return all;
-}
+    const REQUIREMENT_MULTIPLIERS = { essencial: 2, obrigatorio: 1.5, recomendado: 1 };
 
-function calculateRedistributedWeights(requiredItems) {
-  const validItems = (requiredItems || []).filter(item => ITEM_WEIGHTS[item] !== undefined);
-  const baseTotal = validItems.reduce((sum, item) => sum + ITEM_WEIGHTS[item], 0);
-  if (!baseTotal) return {};
-  return validItems.reduce((weights, item) => {
-    weights[item] = (ITEM_WEIGHTS[item] / baseTotal) * 100;
-    return weights;
-  }, {});
-}
+    const STORAGE_KEY = "pntp_defensoria_v2";
+    let state = loadState();
 
-function isItemAttended(value) { return value === true || value === 'atende'; }
+    function loadState() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        return s ? JSON.parse(s) : { criterios: {}, lastSave: null };
+      } catch (e) { return { criterios: {}, lastSave: null }; }
+    }
 
-function evaluateCriterion(requiredItems, itemStatuses, requirementLevel) {
-  const items = requiredItems || [];
-  const statuses = itemStatuses || {};
-  const redistributedWeights = calculateRedistributedWeights(items);
+    function saveState() {
+      state.lastSave = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateLastSave();
+    }
 
-  // Curto-circuito obrigatório: sem disponibilidade, não há atendimento parcial.
-  if (items.includes('disponibilidade') && !isItemAttended(statuses.disponibilidade)) {
-    return { score: 0, weightedScore: 0, redistributedWeights, blockedByAvailability: true };
-  }
-
-  const score = items.reduce((total, item) => total + (isItemAttended(statuses[item]) ? (redistributedWeights[item] || 0) : 0), 0);
-  const multiplier = REQUIREMENT_MULTIPLIERS[requirementLevel] || 1;
-  return { score: Math.round(score * 100) / 100, weightedScore: score * multiplier, redistributedWeights, blockedByAvailability: false };
-}
-
-function calcItemPercentage(c) {
-  const cr = getCriterio(c.id);
-  return Math.round(evaluateCriterion(c.items, cr.itemsStatus, c.class).score);
-}
-
-// Testes unitários da matriz específica da Defensoria (Dimensão 24).
-function runMetricUnitTests() {
-  const equal = (actual, expected, label) => {
-    if (Math.abs(actual - expected) > 0.0001) throw new Error(`${label}: esperado ${expected}, recebido ${actual}`);
-  };
-  const onlyAvailability = ['disponibilidade'];
-  const allItems = ['disponibilidade', 'atualidade', 'serie_historica', 'gravacao', 'filtro'];
-
-  // 24.1: disponibilidade é o único item e absorve 100% pelo rateio.
-  const c241 = evaluateCriterion(onlyAvailability, { disponibilidade: true }, 'recomendado');
-  equal(c241.redistributedWeights.disponibilidade, 100, '24.1 rateio da disponibilidade');
-  equal(c241.score, 100, '24.1 nota');
-
-  // 24.2: pesos base permanecem 30/30/20/10/10; falha em disponibilidade zera tudo.
-  const c242Weights = calculateRedistributedWeights(allItems);
-  equal(c242Weights.disponibilidade, 30, '24.2 peso disponibilidade');
-  equal(c242Weights.atualidade, 30, '24.2 peso atualidade');
-  equal(c242Weights.serie_historica, 20, '24.2 peso série histórica');
-  equal(c242Weights.gravacao, 10, '24.2 peso gravação');
-  equal(c242Weights.filtro, 10, '24.2 peso filtro');
-  const c242 = evaluateCriterion(allItems, { disponibilidade: false, atualidade: true, serie_historica: true, gravacao: true, filtro: true }, 'recomendado');
-  equal(c242.score, 0, '24.2 bloqueio por disponibilidade');
-
-  // 24.3: mesma regra do 24.1.
-  const c243 = evaluateCriterion(onlyAvailability, { disponibilidade: true }, 'recomendado');
-  equal(c243.redistributedWeights.disponibilidade, 100, '24.3 rateio da disponibilidade');
-  equal(c243.score, 100, '24.3 nota');
-  return true;
-}
-
-function gerarRelatorio(id, dimCode) {
-  const c = getAllCriteria().find(x => x.id === id);
-  const cr = getCriterio(id);
-  const itemNames = { disponibilidade: "Disponibilidade", atualidade: "Atualidade", serie_historica: "Série Histórica", gravacao: "Gravação de Relatórios", filtro: "Filtro de Pesquisa" };
-  let reqList = c.items.map(i => itemNames[i]).join(', ').replace(/, ([^,]*)$/, ' e $1');
-  let blocked = c.items.includes('disponibilidade') && cr.itemsStatus['disponibilidade'] !== 'atende';
-  let atList = [];
-  let natList = [];
-  let calcMem = [];
-  let totalBase = c.items.reduce((acc, i) => acc + (ITEM_WEIGHTS[i] || 0), 0);
-
-  if (blocked) {
-    atList.push("Nenhum válido.");
-    natList.push("Disponibilidade (0%)");
-    calcMem.push('Como o item "Disponibilidade" falhou, a regra de bloqueio do PNTP determina que todo o critério recebe nota zero.');
-  } else {
-    c.items.forEach(i => {
-      let w = Math.round(((ITEM_WEIGHTS[i] || 0) / totalBase) * 100);
-      if (cr.itemsStatus[i] === 'atende') {
-        atList.push(`${itemNames[i]} (${w}%)`);
-        calcMem.push(`${w}% (${itemNames[i]})`);
-      } else {
-        natList.push(`${itemNames[i]} (0%)`);
+    function getCriterio(id) {
+      if (!state.criterios[id]) {
+        state.criterios[id] = { status: "pendente", url: "", notas: "", problema: "", sugestao: "", tipoProblema: "", evidencias: [], itemsStatus: {} };
       }
-    });
-    if (atList.length === 0) atList.push("Nenhum válido.");
-    if (natList.length === 0) natList.push("Nenhum aplicável.");
-  }
+      if (!state.criterios[id].itemsStatus) {
+        state.criterios[id].itemsStatus = {};
+      }
+      return state.criterios[id];
+    }
 
-  let nota = calcItemPercentage(c);
-  let text = `Critério: ${c.id} - ${c.text}\nItens Exigidos pela Matriz: ${reqList}.\nItens Atendidos: ${atList.join(', ').replace(/, ([^,]*)$/, ' e $1')}\nItens Não Atendidos: ${natList.join(', ').replace(/, ([^,]*)$/, ' e $1')}\nMemória de Cálculo: ${blocked ? calcMem[0] : (calcMem.length > 0 ? calcMem.join(' + ') + ' = ' + nota + '%.' : '0%')}\nNota Final do Critério: ${nota}%`;
+    function esc(value) {
+      return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
 
-  updateField(id, 'notas', text);
-  renderDimView(dimCode);
-  const cardEl = document.getElementById('card-' + id.replace('.', '_'));
-  if (cardEl) cardEl.classList.add('open');
-  showToast('Relatório gerado com sucesso!', 'ok');
-}
+    function onEvidenceSelected(id, input, dimCode) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const invalid = files.find(file => !file.type.startsWith('image/'));
+      if (invalid) { showToast('Anexe apenas imagens de evidência.', 'warn'); input.value = ''; return; }
+      const cr = getCriterio(id);
+      let pending = files.length;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          cr.evidencias = cr.evidencias || [];
+          cr.evidencias.push({ name: file.name, data: reader.result });
+          pending--;
+          if (!pending) {
+            try { saveState(); renderDimView(dimCode); const card = document.getElementById('card-' + id.replace('.', '_')); if (card) card.classList.add('open'); }
+            catch (e) { showToast('Não foi possível salvar as imagens: reduza o tamanho dos prints.', 'warn'); }
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
-function calcIndiceTransparencia() {
-  const all = getAllCriteria();
-  if (all.length === 0) return 0;
-  const totalMultipliers = all.reduce((total, c) => total + (REQUIREMENT_MULTIPLIERS[c.class] || 1), 0);
-  const totalWeightedScore = all.reduce((total, c) => {
-    const cr = getCriterio(c.id);
-    return total + evaluateCriterion(c.items, cr.itemsStatus, c.class).weightedScore;
-  }, 0);
-  return totalMultipliers ? Math.round(totalWeightedScore / totalMultipliers) : 0;
-}
+    function removeEvidence(id, index, dimCode) {
+      const cr = getCriterio(id);
+      cr.evidencias.splice(index, 1);
+      saveState();
+      renderDimView(dimCode);
+      const card = document.getElementById('card-' + id.replace('.', '_'));
+      if (card) card.classList.add('open');
+    }
 
-function updateGlobalIndex() {
-  const idx = calcIndiceTransparencia();
-  const el = document.getElementById('global-index-val');
-  if(el) {
-    el.textContent = `${idx}%`;
-    el.style.color = idx >= 75 ? 'var(--green)' : idx >= 50 ? 'var(--yellow)' : 'var(--red)';
-  }
-}
+    function getAllCriteria() {
+      const all = [];
+      DIMENSIONS.forEach(d => d.criteria.forEach(c => all.push(c)));
+      DIM_ESPECIFICA.criteria.forEach(c => all.push(c));
+      return all;
+    }
 
-function calcStats() {
-  const all = getAllCriteria();
-  const total = all.length;
-  let atende = 0, nao = 0, verificar = 0, pendente = 0;
-  all.forEach(c => {
-    const s = getCriterio(c.id).status;
-    if (s === "atende") atende++;
-    else if (s === "nao_atende") nao++;
-    else if (s === "a_verificar") verificar++;
-    else pendente++;
-  });
-  const essencial = all.filter(c => c.class === "essencial");
-  const atendeEss = essencial.filter(c => getCriterio(c.id).status === "atende").length;
-  return { total, atende, nao, verificar, pendente, essencial: essencial.length, atendeEss };
-}
+    function calculateRedistributedWeights(requiredItems) {
+      const validItems = (requiredItems || []).filter(item => ITEM_WEIGHTS[item] !== undefined);
+      const baseTotal = validItems.reduce((sum, item) => sum + ITEM_WEIGHTS[item], 0);
+      if (!baseTotal) return {};
+      return validItems.reduce((weights, item) => {
+        weights[item] = (ITEM_WEIGHTS[item] / baseTotal) * 100;
+        return weights;
+      }, {});
+    }
 
-function calcDimStats(dim) {
-  let atende = 0, nao = 0, verificar = 0, pendente = 0;
-  dim.criteria.forEach(c => {
-    const s = getCriterio(c.id).status;
-    if (s === "atende") atende++;
-    else if (s === "nao_atende") nao++;
-    else if (s === "a_verificar") verificar++;
-    else pendente++;
-  });
-  return { atende, nao, verificar, pendente, total: dim.criteria.length };
-}
+    function isItemAttended(value) { return value === true || value === 'atende'; }
 
-let currentView = "dashboard";
+    function evaluateCriterion(requiredItems, itemStatuses, requirementLevel) {
+      const items = requiredItems || [];
+      const statuses = itemStatuses || {};
+      const redistributedWeights = calculateRedistributedWeights(items);
+      if (items.includes('disponibilidade') && !isItemAttended(statuses.disponibilidade)) {
+        return { score: 0, weightedScore: 0, redistributedWeights, blockedByAvailability: true };
+      }
+      const score = items.reduce((total, item) => total + (isItemAttended(statuses[item]) ? (redistributedWeights[item] || 0) : 0), 0);
+      const multiplier = REQUIREMENT_MULTIPLIERS[requirementLevel] || 1;
+      return { score: Math.round(score * 100) / 100, weightedScore: score * multiplier, redistributedWeights, blockedByAvailability: false };
+    }
 
-function showView(viewId, navEl) {
-  currentView = viewId;
-  document.querySelectorAll('#mainContent > div').forEach(d => d.style.display = 'none');
+    function calcItemPercentage(c) {
+      const cr = getCriterio(c.id);
+      return Math.round(evaluateCriterion(c.items, cr.itemsStatus, c.class).score);
+    }
 
-  let el = document.getElementById('view-' + viewId);
-  if (!el) {
-    el = buildDimView(viewId);
-  }
-  el.style.display = 'block';
+    function runMetricUnitTests() {
+      const equal = (actual, expected, label) => {
+        if (Math.abs(actual - expected) > 0.0001) throw new Error(`${label}: esperado ${expected}, recebido ${actual}`);
+      };
+      const onlyAvailability = ['disponibilidade'];
+      const allItems = ['disponibilidade', 'atualidade', 'serie_historica', 'gravacao', 'filtro'];
+      const c241 = evaluateCriterion(onlyAvailability, { disponibilidade: true }, 'recomendado');
+      equal(c241.redistributedWeights.disponibilidade, 100, '24.1 rateio da disponibilidade');
+      equal(c241.score, 100, '24.1 nota');
+      const c242Weights = calculateRedistributedWeights(allItems);
+      equal(c242Weights.disponibilidade, 30, '24.2 peso disponibilidade');
+      equal(c242Weights.atualidade, 30, '24.2 peso atualidade');
+      equal(c242Weights.serie_historica, 20, '24.2 peso série histórica');
+      equal(c242Weights.gravacao, 10, '24.2 peso gravação');
+      equal(c242Weights.filtro, 10, '24.2 peso filtro');
+      const c242 = evaluateCriterion(allItems, { disponibilidade: false, atualidade: true, serie_historica: true, gravacao: true, filtro: true }, 'recomendado');
+      equal(c242.score, 0, '24.2 bloqueio por disponibilidade');
+      const c243 = evaluateCriterion(onlyAvailability, { disponibilidade: true }, 'recomendado');
+      equal(c243.redistributedWeights.disponibilidade, 100, '24.3 rateio da disponibilidade');
+      equal(c243.score, 100, '24.3 nota');
+      return true;
+    }
 
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  if (navEl) navEl.classList.add('active');
+    function gerarRelatorio(id, dimCode) {
+      const c = getAllCriteria().find(x => x.id === id);
+      const cr = getCriterio(id);
+      const itemNames = { disponibilidade: "Disponibilidade", atualidade: "Atualidade", serie_historica: "Série Histórica", gravacao: "Gravação de Relatórios", filtro: "Filtro de Pesquisa" };
+      let reqList = c.items.map(i => itemNames[i]).join(', ').replace(/, ([^,]*)$/, ' e $1');
+      let blocked = c.items.includes('disponibilidade') && cr.itemsStatus['disponibilidade'] !== 'atende';
+      let atList = [];
+      let natList = [];
+      let calcMem = [];
+      let totalBase = c.items.reduce((acc, i) => acc + (ITEM_WEIGHTS[i] || 0), 0);
+      if (blocked) {
+        atList.push("Nenhum válido.");
+        natList.push("Disponibilidade (0%)");
+        calcMem.push('Como o item "Disponibilidade" falhou, a regra de bloqueio do PNTP determina que todo o critério recebe nota zero.');
+      } else {
+        c.items.forEach(i => {
+          let w = Math.round(((ITEM_WEIGHTS[i] || 0) / totalBase) * 100);
+          if (cr.itemsStatus[i] === 'atende') {
+            atList.push(`${itemNames[i]} (${w}%)`);
+            calcMem.push(`${w}% (${itemNames[i]})`);
+          } else {
+            natList.push(`${itemNames[i]} (0%)`);
+          }
+        });
+        if (atList.length === 0) atList.push("Nenhum válido.");
+        if (natList.length === 0) natList.push("Nenhum aplicável.");
+      }
+      let nota = calcItemPercentage(c);
+      let text = `Critério: ${c.id} - ${c.text}\nItens Exigidos pela Matriz: ${reqList}.\nItens Atendidos: ${atList.join(', ').replace(/, ([^,]*)$/, ' e $1')}\nItens Não Atendidos: ${natList.join(', ').replace(/, ([^,]*)$/, ' e $1')}\nMemória de Cálculo: ${blocked ? calcMem[0] : (calcMem.length > 0 ? calcMem.join(' + ') + ' = ' + nota + '%.' : '0%')}\nNota Final do Critério: ${nota}%`;
+      updateField(id, 'notas', text);
+      renderDimView(dimCode);
+      const cardEl = document.getElementById('card-' + id.replace('.', '_'));
+      if (cardEl) cardEl.classList.add('open');
+      showToast('Relatório gerado com sucesso!', 'ok');
+    }
 
-  if (viewId === 'dashboard') renderDashboard();
-  else renderDimView(viewId);
-}
+    function calcIndiceTransparencia() {
+      const all = getAllCriteria();
+      if (all.length === 0) return 0;
+      const totalMultipliers = all.reduce((total, c) => total + (REQUIREMENT_MULTIPLIERS[c.class] || 1), 0);
+      const totalWeightedScore = all.reduce((total, c) => {
+        const cr = getCriterio(c.id);
+        return total + evaluateCriterion(c.items, cr.itemsStatus, c.class).weightedScore;
+      }, 0);
+      return totalMultipliers ? Math.round(totalWeightedScore / totalMultipliers) : 0;
+    }
 
-function showViewByCode(code, navEl) {
-  showView(code, navEl);
-}
+    function updateGlobalIndex() {
+      const idx = calcIndiceTransparencia();
+      const el = document.getElementById('global-index-val');
+      if (el) {
+        el.textContent = `${idx}%`;
+        el.style.color = idx >= 75 ? 'var(--green)' : idx >= 50 ? 'var(--yellow)' : 'var(--red)';
+      }
+    }
 
-function renderDashboard() {
-  const s = calcStats();
-  const pct = s.total ? Math.round((s.atende / s.total) * 100) : 0;
-  const idx = calcIndiceTransparencia();
+    function calcStats() {
+      const all = getAllCriteria();
+      const total = all.length;
+      let atende = 0, nao = 0, verificar = 0, pendente = 0;
+      all.forEach(c => {
+        const s = getCriterio(c.id).status;
+        if (s === "atende") atende++;
+        else if (s === "nao_atende") nao++;
+        else if (s === "a_verificar") verificar++;
+        else pendente++;
+      });
+      const essencial = all.filter(c => c.class === "essencial");
+      const atendeEss = essencial.filter(c => getCriterio(c.id).status === "atende").length;
+      return { total, atende, nao, verificar, pendente, essencial: essencial.length, atendeEss };
+    }
 
-  const grid = document.getElementById('statsGrid');
-  grid.innerHTML = `
+    function calcDimStats(dim) {
+      let atende = 0, nao = 0, verificar = 0, pendente = 0;
+      dim.criteria.forEach(c => {
+        const s = getCriterio(c.id).status;
+        if (s === "atende") atende++;
+        else if (s === "nao_atende") nao++;
+        else if (s === "a_verificar") verificar++;
+        else pendente++;
+      });
+      return { atende, nao, verificar, pendente, total: dim.criteria.length };
+    }
+
+    let currentView = "dashboard";
+
+    function showView(viewId, navEl) {
+      currentView = viewId;
+      document.querySelectorAll('#mainContent > div').forEach(d => d.style.display = 'none');
+      let el = document.getElementById('view-' + viewId);
+      if (!el) { el = buildDimView(viewId); }
+      el.style.display = 'block';
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (navEl) navEl.classList.add('active');
+      if (viewId === 'dashboard') renderDashboard();
+      else renderDimView(viewId);
+    }
+
+    function renderDashboard() {
+      const s = calcStats();
+      const idx = calcIndiceTransparencia();
+      const grid = document.getElementById('statsGrid');
+      grid.innerHTML = `
     <div class="stat-card">
       <div class="stat-label">Índice de Transparência</div>
       <div class="stat-value" style="color:${idx >= 75 ? 'var(--green)' : idx >= 50 ? 'var(--yellow)' : 'var(--red)'}">${idx}%</div>
@@ -1009,79 +1386,76 @@ function renderDashboard() {
     <div class="stat-card">
       <div class="stat-label"> Atende (Critério)</div>
       <div class="stat-value" style="color:var(--green)">${s.atende}</div>
-      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.atende/s.total*100):0}%;background:var(--green)"></div></div>
-      <div class="stat-sub">${s.total ? Math.round(s.atende/s.total*100) : 0}% do total</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total ? Math.round(s.atende / s.total * 100) : 0}%;background:var(--green)"></div></div>
+      <div class="stat-sub">${s.total ? Math.round(s.atende / s.total * 100) : 0}% do total</div>
     </div>
     <div class="stat-card">
       <div class="stat-label"> Não Atende</div>
       <div class="stat-value" style="color:var(--red)">${s.nao}</div>
-      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.nao/s.total*100):0}%;background:var(--red)"></div></div>
-      <div class="stat-sub">${s.total ? Math.round(s.nao/s.total*100) : 0}% do total</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total ? Math.round(s.nao / s.total * 100) : 0}%;background:var(--red)"></div></div>
+      <div class="stat-sub">${s.total ? Math.round(s.nao / s.total * 100) : 0}% do total</div>
     </div>
     <div class="stat-card">
       <div class="stat-label"> A Verificar</div>
       <div class="stat-value" style="color:var(--yellow)">${s.verificar}</div>
-      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.verificar/s.total*100):0}%;background:var(--yellow)"></div></div>
-      <div class="stat-sub">${s.total ? Math.round(s.verificar/s.total*100) : 0}% do total</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total ? Math.round(s.verificar / s.total * 100) : 0}%;background:var(--yellow)"></div></div>
+      <div class="stat-sub">${s.total ? Math.round(s.verificar / s.total * 100) : 0}% do total</div>
     </div>
     <div class="stat-card">
       <div class="stat-label"> Pendente</div>
       <div class="stat-value" style="color:var(--muted)">${s.pendente}</div>
-      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total?Math.round(s.pendente/s.total*100):0}%;background:var(--muted)"></div></div>
-      <div class="stat-sub">${s.total ? Math.round(s.pendente/s.total*100) : 0}% do total</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.total ? Math.round(s.pendente / s.total * 100) : 0}%;background:var(--muted)"></div></div>
+      <div class="stat-sub">${s.total ? Math.round(s.pendente / s.total * 100) : 0}% do total</div>
     </div>
     <div class="stat-card">
       <div class="stat-label"> Critérios Essenciais</div>
       <div class="stat-value" style="color:var(--essen)">${s.atendeEss}/${s.essencial}</div>
-      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.essencial?Math.round(s.atendeEss/s.essencial*100):0}%;background:var(--essen)"></div></div>
-      <div class="stat-sub">${s.essencial ? Math.round(s.atendeEss/s.essencial*100) : 0}% atendidos</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${s.essencial ? Math.round(s.atendeEss / s.essencial * 100) : 0}%;background:var(--essen)"></div></div>
+      <div class="stat-sub">${s.essencial ? Math.round(s.atendeEss / s.essencial * 100) : 0}% atendidos</div>
     </div>
   `;
-
-  const dimGrid = document.getElementById('dimGrid');
-  const allDims = [...DIMENSIONS, DIM_ESPECIFICA];
-  dimGrid.innerHTML = allDims.map(dim => {
-    const ds = calcDimStats(dim);
-    const dpct = ds.total ? Math.round(ds.atende / ds.total * 100) : 0;
-    return `
+      const dimGrid = document.getElementById('dimGrid');
+      const allDims = [...DIMENSIONS, DIM_ESPECIFICA];
+      dimGrid.innerHTML = allDims.map(dim => {
+        const ds = calcDimStats(dim);
+        const dpct = ds.total ? Math.round(ds.atende / ds.total * 100) : 0;
+        return `
       <div class="dim-card" onclick="showView('${dim.code}', document.querySelector('#nav-${dim.code}'))">
         <div class="dim-card-head">
           <div class="dim-card-title">${dim.title || dim.id + '. ' + dim.title}</div>
           <div class="dim-card-num">${ds.atende}/${ds.total}</div>
         </div>
-        <div class="progress-bar-wrap" style="margin-bottom:8px"><div class="progress-bar" style="width:${dpct}%;background:${dpct>70?'var(--green)':dpct>30?'var(--yellow)':'var(--red)'}"></div></div>
+        <div class="progress-bar-wrap" style="margin-bottom:8px"><div class="progress-bar" style="width:${dpct}%;background:${dpct > 70 ? 'var(--green)' : dpct > 30 ? 'var(--yellow)' : 'var(--red)'}"></div></div>
         <div class="dim-mini-bars">
-          ${Array(ds.total).fill(0).map((_,i) => {
-            const c = dim.criteria[i];
-            const s2 = c ? getCriterio(c.id).status : 'pendente';
-            const col = s2==='atende'?'var(--green)':s2==='nao_atende'?'var(--red)':s2==='a_verificar'?'var(--yellow)':'var(--border)';
-            return `<div class="dim-mini-bar"><div class="dim-mini-fill" style="background:${col};width:100%"></div></div>`;
-          }).join('')}
+          ${Array(ds.total).fill(0).map((_, i) => {
+          const c = dim.criteria[i];
+          const s2 = c ? getCriterio(c.id).status : 'pendente';
+          const col = s2 === 'atende' ? 'var(--green)' : s2 === 'nao_atende' ? 'var(--red)' : s2 === 'a_verificar' ? 'var(--yellow)' : 'var(--border)';
+          return `<div class="dim-mini-bar"><div class="dim-mini-fill" style="background:${col};width:100%"></div></div>`;
+        }).join('')}
         </div>
       </div>
     `;
-  }).join('');
-}
+      }).join('');
+    }
 
-function buildDimView(code) {
-  const el = document.createElement('div');
-  el.id = 'view-' + code;
-  el.style.display = 'none';
-  document.getElementById('mainContent').appendChild(el);
-  return el;
-}
+    function buildDimView(code) {
+      const el = document.createElement('div');
+      el.id = 'view-' + code;
+      el.style.display = 'none';
+      document.getElementById('mainContent').appendChild(el);
+      return el;
+    }
 
-let activeStatusFilter = "all";
-let activeClassFilter = "all";
+    let activeStatusFilter = "all";
+    let activeClassFilter = "all";
 
-function renderDimView(code) {
-  const dim = code === 'dim-24' ? DIM_ESPECIFICA : DIMENSIONS.find(d => d.code === code);
-  if (!dim) return;
-
-  const el = document.getElementById('view-' + code);
-  const ds = calcDimStats(dim);
-
-  el.innerHTML = `
+    function renderDimView(code) {
+      const dim = code === 'dim-24' ? DIM_ESPECIFICA : DIMENSIONS.find(d => d.code === code);
+      if (!dim) return;
+      const el = document.getElementById('view-' + code);
+      const ds = calcDimStats(dim);
+      el.innerHTML = `
     <div class="criteria-header">
       <div>
         <div class="criteria-title">${dim.title}</div>
@@ -1089,17 +1463,17 @@ function renderDimView(code) {
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
         <div class="filters" id="filters-status-${code}">
-          <button class="filter-chip ${activeStatusFilter==='all'?'active':''}" data-type="status" data-val="all" onclick="setFilter('status','all','${code}')">Todos</button>
-          <button class="filter-chip ${activeStatusFilter==='atende'?'active':''}" data-type="status" data-val="atende" onclick="setFilter('status','atende','${code}')"> Atende</button>
-          <button class="filter-chip ${activeStatusFilter==='nao_atende'?'active':''}" data-type="status" data-val="nao_atende" onclick="setFilter('status','nao_atende','${code}')"> Não Atende</button>
-          <button class="filter-chip ${activeStatusFilter==='a_verificar'?'active':''}" data-type="status" data-val="a_verificar" onclick="setFilter('status','a_verificar','${code}')"> A Verificar</button>
-          <button class="filter-chip ${activeStatusFilter==='pendente'?'active':''}" data-type="status" data-val="pendente" onclick="setFilter('status','pendente','${code}')"> Pendente</button>
+          <button class="filter-chip ${activeStatusFilter === 'all' ? 'active' : ''}" data-type="status" data-val="all" onclick="setFilter('status','all','${code}')">Todos</button>
+          <button class="filter-chip ${activeStatusFilter === 'atende' ? 'active' : ''}" data-type="status" data-val="atende" onclick="setFilter('status','atende','${code}')"> Atende</button>
+          <button class="filter-chip ${activeStatusFilter === 'nao_atende' ? 'active' : ''}" data-type="status" data-val="nao_atende" onclick="setFilter('status','nao_atende','${code}')"> Não Atende</button>
+          <button class="filter-chip ${activeStatusFilter === 'a_verificar' ? 'active' : ''}" data-type="status" data-val="a_verificar" onclick="setFilter('status','a_verificar','${code}')"> A Verificar</button>
+          <button class="filter-chip ${activeStatusFilter === 'pendente' ? 'active' : ''}" data-type="status" data-val="pendente" onclick="setFilter('status','pendente','${code}')"> Pendente</button>
         </div>
         <div class="filters">
-          <button class="filter-chip ${activeClassFilter==='all'?'active':''}" data-val="all" onclick="setFilter('class','all','${code}')">Todas</button>
-          <button class="filter-chip ${activeClassFilter==='essencial'?'active':''}" data-val="essencial" onclick="setFilter('class','essencial','${code}')"> Essencial</button>
-          <button class="filter-chip ${activeClassFilter==='obrigatorio'?'active':''}" data-val="obrigatorio" onclick="setFilter('class','obrigatorio','${code}')"> Obrigatório</button>
-          <button class="filter-chip ${activeClassFilter==='recomendado'?'active':''}" data-val="recomendado" onclick="setFilter('class','recomendado','${code}')"> Recomendado</button>
+          <button class="filter-chip ${activeClassFilter === 'all' ? 'active' : ''}" data-val="all" onclick="setFilter('class','all','${code}')">Todas</button>
+          <button class="filter-chip ${activeClassFilter === 'essencial' ? 'active' : ''}" data-val="essencial" onclick="setFilter('class','essencial','${code}')"> Essencial</button>
+          <button class="filter-chip ${activeClassFilter === 'obrigatorio' ? 'active' : ''}" data-val="obrigatorio" onclick="setFilter('class','obrigatorio','${code}')"> Obrigatório</button>
+          <button class="filter-chip ${activeClassFilter === 'recomendado' ? 'active' : ''}" data-val="recomendado" onclick="setFilter('class','recomendado','${code}')"> Recomendado</button>
         </div>
       </div>
     </div>
@@ -1108,60 +1482,54 @@ function renderDimView(code) {
       <div class="counter-item"><div class="counter-dot" style="background:var(--red)"></div>${ds.nao} Não Atende</div>
       <div class="counter-item"><div class="counter-dot" style="background:var(--yellow)"></div>${ds.verificar} A Verificar</div>
       <div class="counter-item"><div class="counter-dot" style="background:var(--muted)"></div>${ds.pendente} Pendente</div>
-      <div style="margin-left:auto;font-size:11px;color:var(--muted)">${Math.round(ds.atende/ds.total*100)}% atendido (Critérios)</div>
+      <div style="margin-left:auto;font-size:11px;color:var(--muted)">${Math.round(ds.atende / ds.total * 100)}% atendido (Critérios)</div>
     </div>
     <div id="criteria-list-${code}">
       ${renderCriteriaList(dim.criteria, code)}
     </div>
   `;
-}
+    }
 
-function renderCriteriaList(criteria, code) {
-  const search = document.getElementById('globalSearch').value.toLowerCase();
-  const filtered = criteria.filter(c => {
-    const st = getCriterio(c.id).status;
-    const statusOk = activeStatusFilter === 'all' || st === activeStatusFilter;
-    const classOk = activeClassFilter === 'all' || c.class === activeClassFilter;
-    const searchOk = !search || c.text.toLowerCase().includes(search) || c.id.includes(search);
-    return statusOk && classOk && searchOk;
-  });
+    function renderCriteriaList(criteria, code) {
+      const search = document.getElementById('globalSearch').value.toLowerCase();
+      const filtered = criteria.filter(c => {
+        const st = getCriterio(c.id).status;
+        const statusOk = activeStatusFilter === 'all' || st === activeStatusFilter;
+        const classOk = activeClassFilter === 'all' || c.class === activeClassFilter;
+        const searchOk = !search || c.text.toLowerCase().includes(search) || c.id.includes(search);
+        return statusOk && classOk && searchOk;
+      });
+      if (!filtered.length) return `<div class="empty-state"><div class="icon"></div>Nenhum critério encontrado com os filtros aplicados.</div>`;
+      return filtered.map(c => renderCriterionCard(c, code)).join('');
+    }
 
-  if (!filtered.length) return `<div class="empty-state"><div class="icon"></div>Nenhum critério encontrado com os filtros aplicados.</div>`;
-
-  return filtered.map(c => renderCriterionCard(c, code)).join('');
-}
-
-function renderCriterionCard(c, dimCode) {
-  const cr = getCriterio(c.id);
-  const st = cr.status;
-  const statusLabel = { atende:' Atende', nao_atende:' Não Atende', a_verificar:' A Verificar', pendente:' Pendente' };
-  const statusClass = { atende:'s-atende', nao_atende:'s-nao_atende', a_verificar:'s-a_verificar', pendente:'s-pendente' };
-  const badgeClass = { essencial:'badge-essencial', obrigatorio:'badge-obrigatorio', recomendado:'badge-recomendado' };
-  const badgeLabel = { essencial:'Essencial', obrigatorio:'Obrigatório', recomendado:'Recomendado' };
-
-  const pct = calcItemPercentage(c);
-  const pctColor = pct >= 70 ? 'var(--green)' : pct >= 30 ? 'var(--yellow)' : 'var(--red)';
-
-  let totalBase = c.items.reduce((acc, i) => acc + (ITEM_WEIGHTS[i] || 0), 0);
-  const itemNames = { disponibilidade: "Disponibilidade", atualidade: "Atualidade", serie_historica: "Série Histórica", gravacao: "Gravação de Relatórios", filtro: "Filtro de Pesquisa" };
-
-  const dynamicItemsHTML = c.items.map(i => {
-    const s = cr.itemsStatus[i] || 'pendente';
-    const w = Math.round(((ITEM_WEIGHTS[i] || 0) / totalBase) * 100);
-    return `
+    function renderCriterionCard(c, dimCode) {
+      const cr = getCriterio(c.id);
+      const st = cr.status;
+      const statusLabel = { atende: ' Atende', nao_atende: ' Não Atende', a_verificar: ' A Verificar', pendente: ' Pendente' };
+      const statusClass = { atende: 's-atende', nao_atende: 's-nao_atende', a_verificar: 's-a_verificar', pendente: 's-pendente' };
+      const badgeClass = { essencial: 'badge-essencial', obrigatorio: 'badge-obrigatorio', recomendado: 'badge-recomendado' };
+      const badgeLabel = { essencial: 'Essencial', obrigatorio: 'Obrigatório', recomendado: 'Recomendado' };
+      const pct = calcItemPercentage(c);
+      const pctColor = pct >= 70 ? 'var(--green)' : pct >= 30 ? 'var(--yellow)' : 'var(--red)';
+      let totalBase = c.items.reduce((acc, i) => acc + (ITEM_WEIGHTS[i] || 0), 0);
+      const itemNames = { disponibilidade: "Disponibilidade", atualidade: "Atualidade", serie_historica: "Série Histórica", gravacao: "Gravação de Relatórios", filtro: "Filtro de Pesquisa" };
+      const dynamicItemsHTML = c.items.map(i => {
+        const s = cr.itemsStatus[i] || 'pendente';
+        const w = Math.round(((ITEM_WEIGHTS[i] || 0) / totalBase) * 100);
+        return `
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; border-bottom:1px dashed var(--border); padding-bottom:4px;">
         <span style="font-size:10px; color:var(--text-dim)">${itemNames[i]} (${w}%)</span>
         <div class="status-radio-group" style="margin-top:0; gap:4px;">
-          <button class="status-radio ${s==='atende'?'sel-atende':''}" style="padding:3px 8px; font-size:9px;" onclick="event.stopPropagation(); setItemStatus('${c.id}','${i}','atende','${dimCode}')"> Atende</button>
-          <button class="status-radio ${s==='nao_atende'?'sel-nao_atende':''}" style="padding:3px 8px; font-size:9px;" onclick="event.stopPropagation(); setItemStatus('${c.id}','${i}','nao_atende','${dimCode}')"> Não Atende</button>
+          <button class="status-radio ${s === 'atende' ? 'sel-atende' : ''}" style="padding:3px 8px; font-size:9px;" onclick="event.stopPropagation(); setItemStatus('${c.id}','${i}','atende','${dimCode}')"> Atende</button>
+          <button class="status-radio ${s === 'nao_atende' ? 'sel-nao_atende' : ''}" style="padding:3px 8px; font-size:9px;" onclick="event.stopPropagation(); setItemStatus('${c.id}','${i}','nao_atende','${dimCode}')"> Não Atende</button>
         </div>
       </div>
     `;
-  }).join('');
-
-  return `
-    <div class="criterion-card status-${st}" id="card-${c.id.replace('.','_')}">
-      <div class="criterion-head" onclick="toggleCard('${c.id.replace('.','_')}')">
+      }).join('');
+      return `
+    <div class="criterion-card status-${st}" id="card-${c.id.replace('.', '_')}">
+      <div class="criterion-head" onclick="toggleCard('${c.id.replace('.', '_')}')">
         <div class="criterion-id">${c.id}</div>
         <div class="criterion-text">${c.text}</div>
         <div class="criterion-badges">
@@ -1170,9 +1538,8 @@ function renderCriterionCard(c, dimCode) {
         </div>
         <span class="expand-icon"></span>
       </div>
-      <div class="criterion-body" id="body-${c.id.replace('.','_')}">
+      <div class="criterion-body" id="body-${c.id.replace('.', '_')}">
         <div class="description-box"> ${c.desc}</div>
-        
         <div class="items-verify" style="display:block; background:rgba(0,0,0,0.2); padding:10px; border-radius:8px; border:1px solid var(--border); margin-top:12px;">
           <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
             <span style="font-size:10px; text-transform:uppercase; color:var(--muted); font-weight:bold; letter-spacing:0.05em;">Avaliação por Quesitos</span>
@@ -1180,15 +1547,14 @@ function renderCriterionCard(c, dimCode) {
           </div>
           ${dynamicItemsHTML}
         </div>
-
         <div class="body-grid" style="margin-top:14px">
           <div>
             <div class="field-label">Status (Geral)</div>
             <div class="status-radio-group">
-              <button class="status-radio ${st==='atende'?'sel-atende':''}" onclick="setStatus('${c.id}','atende','${dimCode}')"> Atende</button>
-              <button class="status-radio ${st==='nao_atende'?'sel-nao_atende':''}" onclick="setStatus('${c.id}','nao_atende','${dimCode}')"> Não Atende</button>
-              <button class="status-radio ${st==='a_verificar'?'sel-a_verificar':''}" onclick="setStatus('${c.id}','a_verificar','${dimCode}')"> A Verificar</button>
-              <button class="status-radio ${st==='pendente'?'sel-pendente':''}" onclick="setStatus('${c.id}','pendente','${dimCode}')"> Pendente</button>
+              <button class="status-radio ${st === 'atende' ? 'sel-atende' : ''}" onclick="setStatus('${c.id}','atende','${dimCode}')"> Atende</button>
+              <button class="status-radio ${st === 'nao_atende' ? 'sel-nao_atende' : ''}" onclick="setStatus('${c.id}','nao_atende','${dimCode}')"> Não Atende</button>
+              <button class="status-radio ${st === 'a_verificar' ? 'sel-a_verificar' : ''}" onclick="setStatus('${c.id}','a_verificar','${dimCode}')"> A Verificar</button>
+              <button class="status-radio ${st === 'pendente' ? 'sel-pendente' : ''}" onclick="setStatus('${c.id}','pendente','${dimCode}')"> Pendente</button>
             </div>
           </div>
           <div>
@@ -1204,14 +1570,14 @@ function renderCriterionCard(c, dimCode) {
               <button class="btn btn-report" style="padding:4px 8px;font-size:9px;" onclick="gerarRelatorio('${c.id}','${dimCode}')">Gerar Relatório PNTP</button>
             </div>
             <select class="field-input" style="margin-bottom:8px" onchange="updateField('${c.id}','tipoProblema',this.value)">
-              <option value="" ${!cr.tipoProblema?'selected':''}>Tipo de achado (opcional)</option>
-              <option value="Link ou redirecionamento incorreto" ${cr.tipoProblema==='Link ou redirecionamento incorreto'?'selected':''}>Link ou redirecionamento incorreto</option>
-              <option value="Página incorreta ou indisponível" ${cr.tipoProblema==='Página incorreta ou indisponível'?'selected':''}>Página incorreta ou indisponível</option>
-              <option value="Arquivo inexistente ou inacessível" ${cr.tipoProblema==='Arquivo inexistente ou inacessível'?'selected':''}>Arquivo inexistente ou inacessível</option>
-              <option value="Informação desatualizada ou incompleta" ${cr.tipoProblema==='Informação desatualizada ou incompleta'?'selected':''}>Informação desatualizada ou incompleta</option>
-              <option value="Outro" ${cr.tipoProblema==='Outro'?'selected':''}>Outro</option>
+              <option value="" ${!cr.tipoProblema ? 'selected' : ''}>Tipo de achado (opcional)</option>
+              <option value="Link ou redirecionamento incorreto" ${cr.tipoProblema === 'Link ou redirecionamento incorreto' ? 'selected' : ''}>Link ou redirecionamento incorreto</option>
+              <option value="Página incorreta ou indisponível" ${cr.tipoProblema === 'Página incorreta ou indisponível' ? 'selected' : ''}>Página incorreta ou indisponível</option>
+              <option value="Arquivo inexistente ou inacessível" ${cr.tipoProblema === 'Arquivo inexistente ou inacessível' ? 'selected' : ''}>Arquivo inexistente ou inacessível</option>
+              <option value="Informação desatualizada ou incompleta" ${cr.tipoProblema === 'Informação desatualizada ou incompleta' ? 'selected' : ''}>Informação desatualizada ou incompleta</option>
+              <option value="Outro" ${cr.tipoProblema === 'Outro' ? 'selected' : ''}>Outro</option>
             </select>
-            <textarea class="field-input" style="min-height:90px" placeholder="Descreva objetivamente o problema encontrado, inclusive comportamento de links, páginas ou arquivos."
+            <textarea class="field-input" style="min-height:90px" placeholder="Descreva objetivamente o problema encontrado."
               onchange="updateField('${c.id}','problema',this.value)" oninput="updateField('${c.id}','problema',this.value)">${esc(cr.problema)}</textarea>
           </div>
         </div>
@@ -1229,276 +1595,759 @@ function renderCriterionCard(c, dimCode) {
       </div>
     </div>
   `;
-}
+    }
 
-function toggleCard(id) {
-  const card = document.getElementById('card-' + id);
-  card.classList.toggle('open');
-}
+    function toggleCard(id) {
+      document.getElementById('card-' + id).classList.toggle('open');
+    }
 
-function quickStatus(id, dimCode) {
-  const cr = getCriterio(id);
-  const cycle = ['pendente','a_verificar','atende','nao_atende'];
-  const idx = cycle.indexOf(cr.status);
-  const newStatus = cycle[(idx + 1) % cycle.length];
-  
-  setStatus(id, newStatus, dimCode);
-  showToast(`Critério ${id}: ${newStatus.replace('_',' ')}`, 'ok');
-}
+    function quickStatus(id, dimCode) {
+      const cr = getCriterio(id);
+      const cycle = ['pendente', 'a_verificar', 'atende', 'nao_atende'];
+      const idx = cycle.indexOf(cr.status);
+      setStatus(id, cycle[(idx + 1) % cycle.length], dimCode);
+      showToast(`Critério ${id}: ${cycle[(idx + 1) % cycle.length].replace('_', ' ')}`, 'ok');
+    }
 
-function setStatus(id, status, dimCode) {
-  const cr = getCriterio(id);
-  cr.status = status;
+    function setStatus(id, status, dimCode) {
+      const cr = getCriterio(id);
+      cr.status = status;
+      const c = getAllCriteria().find(x => x.id === id);
+      if (c && c.items) {
+        c.items.forEach(i => {
+          if (status === 'atende') cr.itemsStatus[i] = 'atende';
+          else if (status === 'nao_atende') cr.itemsStatus[i] = 'nao_atende';
+        });
+      }
+      saveState();
+      renderDimView(dimCode);
+      updateNavCounts();
+      updateGlobalIndex();
+    }
 
-  const c = getAllCriteria().find(x => x.id === id);
-  if (c && c.items) {
-    c.items.forEach(i => {
-      if (status === 'atende') cr.itemsStatus[i] = 'atende';
-      else if (status === 'nao_atende') cr.itemsStatus[i] = 'nao_atende';
-    });
-  }
+    function setItemStatus(id, item, status, dimCode) {
+      const cr = getCriterio(id);
+      cr.itemsStatus[item] = status;
+      saveState();
+      renderDimView(dimCode);
+      updateGlobalIndex();
+      const cardEl = document.getElementById('card-' + id.replace('.', '_'));
+      if (cardEl) cardEl.classList.add('open');
+    }
 
-  saveState();
-  renderDimView(dimCode);
-  updateNavCounts();
-  updateGlobalIndex();
-}
+    function updateField(id, field, value) {
+      getCriterio(id)[field] = value;
+      saveState();
+    }
 
-function setItemStatus(id, item, status, dimCode) {
-  const cr = getCriterio(id);
-  cr.itemsStatus[item] = status;
-  
-  saveState();
-  renderDimView(dimCode);
-  updateGlobalIndex();
-  
-  const cardEl = document.getElementById('card-' + id.replace('.', '_'));
-  if (cardEl) cardEl.classList.add('open');
-}
+    function setFilter(type, val, dimCode) {
+      if (type === 'status') activeStatusFilter = val;
+      else activeClassFilter = val;
+      renderDimView(dimCode);
+    }
 
-function updateField(id, field, value) {
-  getCriterio(id)[field] = value;
-  saveState();
-}
+    function applyFilters() {
+      if (currentView !== 'dashboard') renderDimView(currentView);
+    }
 
-function setFilter(type, val, dimCode) {
-  if (type === 'status') activeStatusFilter = val;
-  else activeClassFilter = val;
-  renderDimView(dimCode);
-}
-
-function applyFilters() {
-  if (currentView !== 'dashboard') {
-    renderDimView(currentView);
-  }
-}
-
-function buildNav() {
-  const navDims = document.getElementById('nav-dims');
-  navDims.innerHTML = DIMENSIONS.map(dim => {
-    const ds = calcDimStats(dim);
-    const pct = ds.total ? Math.round(ds.atende/ds.total*100) : 0;
-    const col = pct > 70 ? 'var(--green)' : pct > 30 ? 'var(--yellow)' : 'var(--border)';
-    return `
+    function buildNav() {
+      const navDims = document.getElementById('nav-dims');
+      navDims.innerHTML = DIMENSIONS.map(dim => {
+        const ds = calcDimStats(dim);
+        const pct = ds.total ? Math.round(ds.atende / ds.total * 100) : 0;
+        const col = pct > 70 ? 'var(--green)' : pct > 30 ? 'var(--yellow)' : 'var(--border)';
+        return `
       <div class="nav-item" id="nav-${dim.code}" onclick="showView('${dim.code}', this)">
         <span class="dot" style="background:${col}"></span>
-        <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">${dim.id}. ${dim.title.split(' ').slice(0,3).join(' ')}</span>
+        <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">${dim.id}. ${dim.title.split(' ').slice(0, 3).join(' ')}</span>
         <span class="count" id="cnt-${dim.code}">${ds.atende}/${ds.total}</span>
       </div>
     `;
-  }).join('');
-}
-
-function updateNavCounts() {
-  DIMENSIONS.forEach(dim => {
-    const ds = calcDimStats(dim);
-    const el = document.getElementById('cnt-' + dim.code);
-    if (el) el.textContent = `${ds.atende}/${ds.total}`;
-    const nav = document.getElementById('nav-' + dim.code);
-    if (nav) {
-      const dot = nav.querySelector('.dot');
-      const pct = ds.total ? Math.round(ds.atende/ds.total*100) : 0;
-      if (dot) dot.style.background = pct > 70 ? 'var(--green)' : pct > 30 ? 'var(--yellow)' : 'var(--border)';
+      }).join('');
     }
-  });
-  const ds24 = calcDimStats(DIM_ESPECIFICA);
-  const el24 = document.getElementById('cnt-24');
-  if (el24) el24.textContent = `${ds24.atende}/${ds24.total}`;
-}
 
-function openFinalReport() {
-  const report = state.report || {};
-  document.getElementById('reportEntity').value = report.entity || '';
-  document.getElementById('reportPortal').value = report.portal || '';
-  document.getElementById('reportAuditor').value = report.auditor || '';
-  document.getElementById('reportDate').value = report.date || new Date().toISOString().slice(0, 10);
-  document.getElementById('reportScope').value = report.scope || '';
-  document.getElementById('finalReportModal').classList.add('open');
-}
-
-function closeFinalReport() { document.getElementById('finalReportModal').classList.remove('open'); }
-
-function getReportMeta() {
-  const meta = {
-    entity: document.getElementById('reportEntity').value.trim(), portal: document.getElementById('reportPortal').value.trim(),
-    auditor: document.getElementById('reportAuditor').value.trim(), date: document.getElementById('reportDate').value,
-    scope: document.getElementById('reportScope').value.trim()
-  };
-  state.report = meta; saveState(); return meta;
-}
-
-function statusText(status) { return ({ atende:'Atende', nao_atende:'Não atende', a_verificar:'A verificar', pendente:'Pendente' })[status] || status; }
-
-function getReportEntries() {
-  return getAllCriteria().map(c => ({ criterion: c, record: getCriterio(c.id), dimension: [...DIMENSIONS, DIM_ESPECIFICA].find(d => d.criteria.some(item => item.id === c.id)) }));
-}
-
-function buildTextReport(meta) {
-  const stats = calcStats();
-  const lines = [
-    'RELATÓRIO DE AUDITORIA DE TRANSPARÊNCIA — PNTP',
-    '='.repeat(58),
-    `Órgão/entidade: ${meta.entity || 'Não informado'}`,
-    `Portal auditado: ${meta.portal || 'Não informado'}`,
-    `Auditor(a): ${meta.auditor || 'Não informado'}`,
-    `Data/período: ${meta.date ? new Date(meta.date + 'T12:00:00').toLocaleDateString('pt-BR') : 'Não informado'}`,
-    `Escopo: ${meta.scope || 'Não informado'}`,
-    '', `RESUMO: ${stats.atende} atende | ${stats.nao} não atende | ${stats.verificar} a verificar | ${stats.pendente} pendente`,
-    `Índice de transparência: ${calcIndiceTransparencia()}%`, '', 'REGISTRO POR CRITÉRIO', '-'.repeat(58)
-  ];
-  getReportEntries().forEach(({ criterion: c, record: cr }) => {
-    lines.push('', `[${c.id}] ${c.text}`, `Classificação: ${c.class}`, `Status: ${statusText(cr.status)}`, `Percentual dos quesitos: ${calcItemPercentage(c)}%`, `URL de evidência: ${cr.url || 'Não informada'}`);
-    if (cr.tipoProblema) lines.push(`Tipo de achado: ${cr.tipoProblema}`);
-    lines.push(`Problema identificado: ${cr.problema || 'Nenhum problema registrado.'}`, `Sugestão: ${cr.sugestao || 'Nenhuma sugestão registrada.'}`, `Observações: ${cr.notas || 'Nenhuma observação registrada.'}`);
-    lines.push(`Evidências (prints): ${(cr.evidencias || []).length ? cr.evidencias.map(e => e.name).join('; ') : 'Nenhuma anexada.'}`);
-  });
-  return lines.join('\n');
-}
-
-function buildHtmlReport(meta) {
-  const stats = calcStats();
-  const date = meta.date ? new Date(meta.date + 'T12:00:00').toLocaleDateString('pt-BR') : 'Não informado';
-  const entries = getReportEntries();
-  const findings = entries.filter(({ record }) => record.problema || record.status === 'nao_atende' || record.status === 'a_verificar');
-  const findingRows = findings.length ? findings.map(({ criterion: c, record: cr, dimension }) => `<tr><td>${esc(c.id)}</td><td>${esc(dimension?.title || '')}</td><td><span class="status ${esc(cr.status)}">${esc(statusText(cr.status))}</span></td><td>${esc(cr.tipoProblema || 'Achado na avaliação')}</td><td>${esc(cr.problema || 'Critério marcado para verificação.').replace(/\n/g, '<br>')}</td></tr>`).join('') : '<tr><td colspan="5" class="none">Nenhum achado ou pendência registrado.</td></tr>';
-  const groupedEntries = [...DIMENSIONS, DIM_ESPECIFICA].map(dim => {
-    const cards = entries.filter(entry => entry.dimension?.code === dim.code).map(({ criterion: c, record: cr }) => `
-      <article class="criterion ${cr.status}">
-        <div class="criterion-head"><div><span class="criterion-id">${esc(c.id)}</span><h3>${esc(c.text)}</h3></div><span class="status ${esc(cr.status)}">${esc(statusText(cr.status))}</span></div>
-        <div class="tags"><span>${esc(c.class)}</span><span>${calcItemPercentage(c)}% dos quesitos</span><span>peso ${REQUIREMENT_MULTIPLIERS[c.class] || 1}</span></div>
-        <div class="record-grid"><div><b>URL de evidência</b><p>${cr.url ? `<a href="${esc(cr.url)}">${esc(cr.url)}</a>` : 'Não informada'}</p></div><div><b>Tipo de achado</b><p>${esc(cr.tipoProblema || 'Não informado')}</p></div></div>
-        <div class="record"><b>Problema identificado</b><p>${esc(cr.problema || 'Nenhum problema registrado.').replace(/\n/g, '<br>')}</p></div>
-        <div class="record-grid"><div class="record"><b>Sugestão</b><p>${esc(cr.sugestao || 'Nenhuma sugestão registrada.').replace(/\n/g, '<br>')}</p></div><div class="record"><b>Observações</b><p>${esc(cr.notas || 'Nenhuma observação registrada.').replace(/\n/g, '<br>')}</p></div></div>
-        ${(cr.evidencias || []).length ? `<div class="evidence"><b>Prints / evidências (${cr.evidencias.length})</b><div class="images">${cr.evidencias.map(ev => `<figure><img src="${ev.data}" alt="${esc(ev.name)}"><figcaption>${esc(ev.name)}</figcaption></figure>`).join('')}</div></div>` : ''}
-      </article>`).join('');
-    return `<section class="dimension"><h2>${esc(dim.id)}. ${esc(dim.title.replace(/^24\. /, ''))}</h2>${cards}</section>`;
-  }).join('');
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório PNTP</title><style>
-    @page{size:A4;margin:14mm 13mm 16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#1c2637;line-height:1.45;font-size:9.5pt;margin:0}.cover{min-height:255mm;display:flex;flex-direction:column;justify-content:center;border-top:9px solid #315fa8;padding:18mm 13mm}.eyebrow{font-weight:bold;color:#315fa8;text-transform:uppercase;letter-spacing:1.5px;font-size:9pt}.cover h1{font-size:29pt;line-height:1.08;margin:13px 0;color:#152a4b}.cover h1 span{display:block;color:#315fa8}.cover .entity{font-size:16pt;margin:20px 0 35px}.meta{border-left:3px solid #315fa8;padding-left:13px}.meta p{margin:5px 0}.method{margin-top:auto;color:#55657b;font-size:8.5pt}.page-break{break-before:page}h2{font-size:15pt;color:#18365f;margin:22px 0 10px;padding-bottom:6px;border-bottom:2px solid #dce6f5}h3{font-size:10.5pt;line-height:1.3;margin:3px 0}.summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.metric{border:1px solid #d9e1ec;border-radius:6px;padding:9px;background:#f8fafc}.metric b{display:block;font-size:17pt;color:#18365f}.metric span{font-size:8pt;color:#536174}.metric.index{background:#18365f;color:#fff}.metric.index b,.metric.index span{color:#fff}.summary-note{font-size:8.5pt;color:#58677b;margin-top:10px}.findings{border-collapse:collapse;width:100%;font-size:8.3pt}.findings th{background:#18365f;color:#fff;text-align:left;padding:7px}.findings td{border:1px solid #d9e1ec;padding:7px;vertical-align:top}.findings tr:nth-child(even){background:#f8fafc}.none{text-align:center;color:#637186;padding:15px!important}.dimension{break-before:page}.criterion{break-inside:avoid;border:1px solid #d9e1ec;border-left:4px solid #8b98a8;border-radius:5px;padding:10px;margin:10px 0}.criterion.nao_atende{border-left-color:#c54747}.criterion.a_verificar{border-left-color:#d99512}.criterion.atende{border-left-color:#25865c}.criterion-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.criterion-id{font-weight:bold;color:#315fa8}.status{display:inline-block;border-radius:12px;padding:3px 7px;font-size:8pt;font-weight:bold;white-space:nowrap;background:#edf0f4;color:#536174}.status.atende{background:#e4f4ec;color:#20734f}.status.nao_atende{background:#fbe9e9;color:#a23434}.status.a_verificar{background:#fff3d8;color:#966300}.tags{margin:8px 0}.tags span{display:inline-block;background:#eef3fa;border-radius:9px;padding:2px 6px;margin-right:4px;font-size:7.8pt;color:#45566e}.record-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.record{margin-top:7px}.record b,.record-grid b{font-size:8pt;color:#536174;text-transform:uppercase;letter-spacing:.3px}.record p,.record-grid p{margin:2px 0;word-break:break-word}.evidence{margin-top:9px;border-top:1px solid #e2e7ef;padding-top:7px}.images{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}figure{margin:0;width:48%}img{width:100%;max-height:190px;object-fit:contain;border:1px solid #d8e0eb;background:#fff}figcaption{font-size:7.5pt;color:#5c6a7d;word-break:break-all;margin-top:2px}a{color:#245eb4;word-break:break-all}@media print{.cover{min-height:255mm}.dimension,.criterion{break-inside:avoid}}
-    </style></head><body><section class="cover"><div class="eyebrow">Programa Nacional de Transparência Pública · PNTP 2026</div><h1>Relatório de <span>Auditoria de Transparência</span></h1><div class="entity">${esc(meta.entity || 'Órgão/entidade não informado')}</div><div class="meta"><p><b>Portal auditado:</b> ${esc(meta.portal || 'Não informado')}</p><p><b>Auditor(a):</b> ${esc(meta.auditor || 'Não informado')}</p><p><b>Data/período:</b> ${esc(date)}</p><p><b>Escopo:</b> ${esc(meta.scope || 'Não informado')}</p></div><p class="method">Documento gerado pelo módulo de auditoria PNTP. A nota usa rateio proporcional dos itens exigidos, bloqueio por disponibilidade e ponderação por nível de exigência.</p></section><main class="page-break"><h2>Resumo executivo</h2><div class="summary-grid"><div class="metric index"><span>Índice ponderado</span><b>${calcIndiceTransparencia()}%</b></div><div class="metric"><span>Atende</span><b>${stats.atende}</b></div><div class="metric"><span>Não atende</span><b>${stats.nao}</b></div><div class="metric"><span>A verificar</span><b>${stats.verificar}</b></div><div class="metric"><span>Pendentes</span><b>${stats.pendente}</b></div></div><p class="summary-note">Índice calculado pela média ponderada dos critérios: Essencial = peso 2; Obrigatório = peso 1,5; Recomendado = peso 1.</p><h2>Achados e pendências</h2><table class="findings"><thead><tr><th>Critério</th><th>Dimensão</th><th>Status</th><th>Tipo</th><th>Problema identificado</th></tr></thead><tbody>${findingRows}</tbody></table>${groupedEntries}</main></body></html>`;
-}
-
-function downloadBlob(content, type, name) {
-  const url = URL.createObjectURL(new Blob([content], { type })); const a = document.createElement('a');
-  a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 500);
-}
-
-function downloadFinalReport(format) {
-  const meta = getReportMeta();
-  const date = new Date().toISOString().slice(0, 10);
-  if (format === 'txt') { downloadBlob('\uFEFF' + buildTextReport(meta), 'text/plain;charset=utf-8', `relatorio_pntp_${date}.txt`); showToast('TXT estruturado gerado.', 'ok'); return; }
-  const html = buildHtmlReport(meta);
-  if (format === 'doc') { downloadBlob('\uFEFF' + html, 'application/msword;charset=utf-8', `relatorio_pntp_${date}.doc`); showToast('Documento gerado.', 'ok'); return; }
-  const reportWindow = window.open('', '_blank');
-  if (!reportWindow) { showToast('Permita pop-ups para gerar o PDF.', 'warn'); return; }
-  reportWindow.document.open(); reportWindow.document.write(html); reportWindow.document.close();
-  reportWindow.onload = () => reportWindow.print();
-}
-
-function exportData() {
-  const all = getAllCriteria();
-  const rows = [['ID','Critério','Classificação','Status','URL','Tipo de achado','Problema identificado','Sugestão','Observações','Evidências','Itens de Verificação']];
-  all.forEach(c => {
-    const cr = getCriterio(c.id);
-    const quote = value => `"${String(value || '').replace(/"/g,'""')}"`;
-    rows.push([c.id, quote(c.text), c.class, cr.status, cr.url || '', quote(cr.tipoProblema), quote(cr.problema), quote(cr.sugestao), quote(cr.notas), quote((cr.evidencias || []).map(e => e.name).join('; ')), c.items.join(';')]);
-  });
-  const csv = rows.map(r => r.join(',')).join('\n');
-  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `pntp_defensoria_${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('CSV exportado com sucesso!', 'ok');
-}
-
-function openImport() {
-  document.getElementById('importModal').classList.add('open');
-}
-function closeImport() {
-  document.getElementById('importModal').classList.remove('open');
-}
-function doImport() {
-  try {
-    const data = JSON.parse(document.getElementById('importText').value);
-    if (data.criterios) {
-      state = data;
-      saveState();
-      location.reload();
-    } else {
-      showToast('Formato inválido!', 'warn');
+    function updateNavCounts() {
+      DIMENSIONS.forEach(dim => {
+        const ds = calcDimStats(dim);
+        const el = document.getElementById('cnt-' + dim.code);
+        if (el) el.textContent = `${ds.atende}/${ds.total}`;
+        const nav = document.getElementById('nav-' + dim.code);
+        if (nav) {
+          const dot = nav.querySelector('.dot');
+          const pct = ds.total ? Math.round(ds.atende / ds.total * 100) : 0;
+          if (dot) dot.style.background = pct > 70 ? 'var(--green)' : pct > 30 ? 'var(--yellow)' : 'var(--border)';
+        }
+      });
+      const ds24 = calcDimStats(DIM_ESPECIFICA);
+      const el24 = document.getElementById('cnt-24');
+      if (el24) el24.textContent = `${ds24.atende}/${ds24.total}`;
     }
-  } catch(e) {
-    showToast('JSON inválido!', 'warn');
-  }
+
+    function openFinalReport() {
+      const report = state.report || {};
+      document.getElementById('reportEntity').value = report.entity || '';
+      document.getElementById('reportPortal').value = report.portal || '';
+      document.getElementById('reportAuditor').value = report.auditor || '';
+      document.getElementById('reportDate').value = report.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('reportScope').value = report.scope || '';
+      document.getElementById('finalReportModal').classList.add('open');
+    }
+
+    function closeFinalReport() { document.getElementById('finalReportModal').classList.remove('open'); }
+
+    function getReportMeta() {
+      const meta = {
+        entity: document.getElementById('reportEntity').value.trim(),
+        portal: document.getElementById('reportPortal').value.trim(),
+        auditor: document.getElementById('reportAuditor').value.trim(),
+        date: document.getElementById('reportDate').value,
+        scope: document.getElementById('reportScope').value.trim()
+      };
+      state.report = meta; saveState(); return meta;
+    }
+
+    function statusText(status) {
+      return ({ atende: 'Atende', nao_atende: 'Não atende', a_verificar: 'A verificar', pendente: 'Pendente' })[status] || status;
+    }
+
+    function getReportEntries() {
+      return getAllCriteria().map(c => ({
+        criterion: c,
+        record: getCriterio(c.id),
+        dimension: [...DIMENSIONS, DIM_ESPECIFICA].find(d => d.criteria.some(item => item.id === c.id))
+      }));
+    }
+
+    function buildTextReport(meta) {
+      const stats = calcStats();
+      const lines = [
+        'RELATÓRIO DE AUDITORIA DE TRANSPARÊNCIA — PNTP',
+        '='.repeat(58),
+        `Órgão/entidade: ${meta.entity || 'Não informado'}`,
+        `Portal auditado: ${meta.portal || 'Não informado'}`,
+        `Auditor(a): ${meta.auditor || 'Não informado'}`,
+        `Data/período: ${meta.date ? new Date(meta.date + 'T12:00:00').toLocaleDateString('pt-BR') : 'Não informado'}`,
+        `Escopo: ${meta.scope || 'Não informado'}`,
+        '', `RESUMO: ${stats.atende} atende | ${stats.nao} não atende | ${stats.verificar} a verificar | ${stats.pendente} pendente`,
+        `Índice de transparência: ${calcIndiceTransparencia()}%`, '', 'REGISTRO POR CRITÉRIO', '-'.repeat(58)
+      ];
+      getReportEntries().forEach(({ criterion: c, record: cr }) => {
+        lines.push('', `[${c.id}] ${c.text}`, `Classificação: ${c.class}`, `Status: ${statusText(cr.status)}`,
+          `Percentual dos quesitos: ${calcItemPercentage(c)}%`, `URL de evidência: ${cr.url || 'Não informada'}`);
+        if (cr.tipoProblema) lines.push(`Tipo de achado: ${cr.tipoProblema}`);
+        lines.push(`Problema identificado: ${cr.problema || 'Nenhum problema registrado.'}`,
+          `Sugestão: ${cr.sugestao || 'Nenhuma sugestão registrada.'}`,
+          `Observações: ${cr.notas || 'Nenhuma observação registrada.'}`,
+          `Evidências (prints): ${(cr.evidencias || []).length ? cr.evidencias.map(e => e.name).join('; ') : 'Nenhuma anexada.'}`);
+      });
+      return lines.join('\n');
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // buildHtmlReport — PADRÃO VISUAL PNTP OFICIAL (avalia.atricon.org.br)
+    // ═══════════════════════════════════════════════════════════════
+    function buildHtmlReport(meta) {
+      const stats = calcStats();
+      const idx = calcIndiceTransparencia();
+      const dateStr = meta.date
+        ? new Date(meta.date + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+        : new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const allDims = [...DIMENSIONS, DIM_ESPECIFICA];
+
+      // ── Classificação do índice ──────────────────────────────────
+      function classificacao(v) {
+        if (v >= 90) return 'Elevado';
+        if (v >= 70) return 'Alto';
+        if (v >= 50) return 'Médio';
+        if (v >= 30) return 'Baixo';
+        return 'Crítico';
+      }
+
+      // ── Tabela de resumo por dimensão ────────────────────────────
+      const dimSummaryRows = allDims.map(dim => {
+        const ds = calcDimStats(dim);
+        const avPct = ds.total > 0 ? Math.round(ds.atende / ds.total * 100) : 0;
+        const title = dim.id === 24
+          ? 'Atividade Finalísticas'
+          : dim.title;
+        return `
+      <tr>
+        <td>${esc(title)}</td>
+        <td style="text-align:center">${ds.total}</td>
+        <td style="text-align:center">${ds.atende} / ${ds.total} <strong>(${avPct},0%)</strong></td>
+        <td style="text-align:center">—</td>
+      </tr>`;
+      }).join('');
+
+      // ── Seções de critérios por dimensão ────────────────────────
+      const ITEM_LABELS = {
+        disponibilidade: 'Disponibilidade',
+        atualidade: 'Atualidade',
+        serie_historica: 'Série Histórica',
+        gravacao: 'Gravação de Relatórios',
+        filtro: 'Filtros de Pesquisa'
+      };
+
+      function statusCell(s) {
+        const color = s === 'atende' ? '#155724' : s === 'nao_atende' ? '#721c24' : s === 'a_verificar' ? '#856404' : '#555';
+        const bg = s === 'atende' ? '#d4edda' : s === 'nao_atende' ? '#f8d7da' : s === 'a_verificar' ? '#fff3cd' : '#e9ecef';
+        const label = s === 'atende' ? 'Atende' : s === 'nao_atende' ? 'Não atende' : s === 'a_verificar' ? 'A verificar' : 'Pendente';
+        return `<span style="display:inline-block;padding:2px 10px;border-radius:3px;background:${bg};color:${color};font-weight:600;font-size:8.5pt">${label}</span>`;
+      }
+
+      const dimSections = allDims.map(dim => {
+        const criteriaCards = dim.criteria.map(c => {
+          const cr = getCriterio(c.id);
+          const st = cr.status;
+
+          // Tabela de itens de verificação
+          const itemRows = c.items.map(item => {
+            const iSt = cr.itemsStatus[item] || 'pendente';
+            return `
+          <tr>
+            <td>${ITEM_LABELS[item] || item}</td>
+            <td style="text-align:center">${statusCell(iSt)}</td>
+            <td style="text-align:center">—</td>
+          </tr>`;
+          }).join('');
+
+          // Evidências de imagem
+          const evidenceImgs = (cr.evidencias || []).length
+            ? `<div class="ev-section">
+            <p class="ev-title">Comentário do Validador</p>
+            <div class="ev-images">${cr.evidencias.map(ev =>
+              `<figure class="ev-fig"><img src="${ev.data}" alt="${esc(ev.name)}"><figcaption>${esc(ev.name)}</figcaption></figure>`
+            ).join('')}</div>
+          </div>` : '';
+
+          // Problema / comentário do validador
+          const comentario = (cr.problema || cr.sugestao || cr.notas)
+            ? `<div class="validator-box">
+            <p class="validator-label">Comentário do Validador</p>
+            ${cr.problema ? `<p class="validator-text">${esc(cr.problema).replace(/\n/g, '<br>')}</p>` : ''}
+            ${cr.sugestao ? `<p class="validator-text" style="margin-top:6pt"><em>Sugestão:</em> ${esc(cr.sugestao).replace(/\n/g, '<br>')}</p>` : ''}
+            ${cr.notas ? `<p class="validator-text" style="margin-top:6pt"><em>Observações:</em> ${esc(cr.notas).replace(/\n/g, '<br>')}</p>` : ''}
+          </div>` : '';
+
+          const urlLine = cr.url
+            ? `<div class="ev-section">
+            <p class="ev-title">Link do Avaliador</p>
+            <p class="ev-link">🔗 <a href="${esc(cr.url)}">${esc(cr.url)}</a></p>
+          </div>` : '';
+
+          const borderColor =
+            st === 'atende' ? '#28a745' :
+              st === 'nao_atende' ? '#dc3545' :
+                st === 'a_verificar' ? '#ffc107' : '#dee2e6';
+
+          return `
+        <div class="crit-block" style="border-left-color:${borderColor}">
+          <h3 class="crit-title">${esc(c.id)} ${esc(c.text)}</h3>
+          <table class="verify-table">
+            <thead>
+              <tr>
+                <th>Item de Verificação</th>
+                <th style="width:130px;text-align:center">Avaliação</th>
+                <th style="width:130px;text-align:center">Validação</th>
+              </tr>
+            </thead>
+            <tbody>${itemRows}</tbody>
+          </table>
+          ${urlLine || comentario || evidenceImgs
+              ? `<div class="ev-outer">
+                <p class="ev-header">Evidências do Critério</p>
+                ${urlLine}
+                ${comentario}
+                ${evidenceImgs}
+              </div>` : ''}
+        </div>`;
+        }).join('');
+
+        const dimTitle = dim.id === 24
+          ? 'Atividade Finalísticas'
+          : dim.title;
+
+        return `<section class="dim-section">
+      <h2 class="dim-heading">${esc(dimTitle)}</h2>
+      ${criteriaCards}
+    </section>`;
+      }).join('');
+
+      // ── HTML COMPLETO ────────────────────────────────────────────
+      return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório de Avaliação — ${esc(meta.entity || 'Entidade')}</title>
+<style>
+/* ── Reset e base ───────────────────────────────────────── */
+@page { size:A4; margin:14mm 14mm 18mm }
+*, *::before, *::after { box-sizing:border-box }
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9.5pt;
+  color: #1c2637;
+  line-height: 1.45;
+  margin: 0;
+  background: #fff;
+}
+a { color: #1a4fa3; text-decoration: none; word-break: break-all; }
+p { margin: 0 0 4pt; }
+h2, h3 { margin: 0; }
+
+/* ── Cabeçalho de página (rodapé via @page não suportado em todos os browser print) ── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 6pt;
+  margin-bottom: 14pt;
+  font-size: 8pt;
+  color: #555;
+}
+.page-header-logo {
+  font-weight: 700;
+  font-size: 9pt;
+  color: #1a3a6e;
+  letter-spacing: .5px;
 }
 
-function confirmReset() {
-  if (confirm('Tem certeza? Todos os dados serão apagados.')) {
-    localStorage.removeItem(STORAGE_KEY);
-    location.reload();
-  }
+/* ── Capa ───────────────────────────────────────────────── */
+.cover {
+  min-height: 240mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-top: 8px solid #1a4fa3;
+  padding: 30mm 20mm 20mm;
+  break-after: page;
+}
+.cover-logo-area {
+  margin-bottom: 22pt;
+}
+.cover-logo-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 12pt;
+  background: #f0f4fc;
+  border: 2px solid #1a4fa3;
+  border-radius: 8px;
+  padding: 10pt 20pt;
+}
+.cover-logo-tp {
+  font-size: 26pt;
+  font-weight: 900;
+  color: #1a4fa3;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.cover-logo-text {
+  text-align: left;
+  font-size: 8pt;
+  color: #555;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.cover-logo-text strong {
+  display: block;
+  font-size: 13pt;
+  color: #1a4fa3;
+  letter-spacing: .02em;
+}
+.cover h1 {
+  font-size: 20pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #1a3a6e;
+  letter-spacing: .04em;
+  line-height: 1.2;
+  margin: 0 0 6pt;
+}
+.cover-year {
+  font-size: 13pt;
+  color: #555;
+  margin-bottom: 30pt;
+}
+.cover-meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+}
+.cover-meta-table td {
+  border: 1px solid #ccc;
+  padding: 7pt 10pt;
+  vertical-align: top;
+}
+.cover-meta-table td:first-child {
+  font-weight: 700;
+  width: 48%;
+}
+.cover-meta-table td.span2 {
+  colspan: 2;
 }
 
-function showToast(msg, type='ok') {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = `toast ${type} show`;
-  setTimeout(() => t.classList.remove('show'), 2500);
+/* ── Índice badge ───────────────────────────────────────── */
+.idx-badge {
+  display: inline-block;
+  background: #1a4fa3;
+  color: #fff;
+  font-size: 15pt;
+  font-weight: 700;
+  padding: 4pt 16pt;
+  border-radius: 6px;
+  margin-top: 4pt;
+}
+.idx-class {
+  font-size: 11pt;
+  font-weight: 600;
+  color: #1a4fa3;
+  margin-left: 8pt;
 }
 
-function updateLastSave() {
-  const el = document.getElementById('lastSave');
-  if (el && state.lastSave) {
-    const d = new Date(state.lastSave);
-    el.textContent = `Salvo ${d.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'})}`;
-  }
+/* ── Seção RESUMO ───────────────────────────────────────── */
+.summary-section {
+  break-before: page;
+  margin-bottom: 22pt;
+}
+.section-heading {
+  font-size: 12pt;
+  font-weight: 700;
+  color: #1a3a6e;
+  border-bottom: 2px solid #1a3a6e;
+  padding-bottom: 4pt;
+  margin-bottom: 12pt;
+}
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+.summary-table th {
+  background: #1a3a6e;
+  color: #fff;
+  padding: 7pt 10pt;
+  text-align: center;
+  font-weight: 700;
+  border: 1px solid #1a3a6e;
+}
+.summary-table th:first-child { text-align: left; }
+.summary-table td {
+  border: 1px solid #c8d0de;
+  padding: 6pt 10pt;
+  vertical-align: middle;
+}
+.summary-table tr:nth-child(even) td { background: #f5f7fa; }
+
+/* ── Dimensão ───────────────────────────────────────────── */
+.dim-section { break-before: page; }
+.dim-heading {
+  font-size: 13pt;
+  font-weight: 700;
+  color: #1a3a6e;
+  border-bottom: 2px solid #1a3a6e;
+  padding-bottom: 5pt;
+  margin-bottom: 16pt;
 }
 
-function init() {
-  try {
-    runMetricUnitTests();
-    console.info('Testes de métricas PNTP 2026: aprovados.');
-  } catch (error) {
-    console.error('Falha nos testes de métricas PNTP 2026:', error);
-  }
-  buildNav();
-  updateNavCounts();
-  updateGlobalIndex();
-  renderDashboard();
-  updateLastSave();
-
-  document.getElementById('importModal').addEventListener('click', function(e) {
-    if (e.target === this) closeImport();
-  });
-  document.getElementById('finalReportModal').addEventListener('click', function(e) {
-    if (e.target === this) closeFinalReport();
-  });
+/* ── Critério ───────────────────────────────────────────── */
+.crit-block {
+  border: 1px solid #d0d7e3;
+  border-left: 5px solid #8b98a8;
+  border-radius: 4px;
+  margin-bottom: 18pt;
+  break-inside: avoid;
+  overflow: hidden;
+}
+.crit-title {
+  font-size: 9.5pt;
+  font-weight: 700;
+  color: #1a3a6e;
+  background: #f5f7fa;
+  padding: 7pt 10pt;
+  border-bottom: 1px solid #d0d7e3;
+  line-height: 1.4;
 }
 
-init();
-</script>
+/* ── Tabela de itens de verificação ─────────────────────── */
+.verify-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+}
+.verify-table th {
+  background: #edf0f8;
+  color: #1a3a6e;
+  font-weight: 700;
+  padding: 5pt 10pt;
+  border-bottom: 1px solid #c8d0de;
+  border-top: 0;
+}
+.verify-table td {
+  padding: 5pt 10pt;
+  border-bottom: 1px solid #e4e9f0;
+  vertical-align: middle;
+}
+.verify-table tr:last-child td { border-bottom: 0; }
+
+/* ── Área de evidências ─────────────────────────────────── */
+.ev-outer {
+  border-top: 1px solid #d0d7e3;
+  padding: 10pt;
+  background: #fafbfd;
+}
+.ev-header {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #333;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 8pt;
+}
+.ev-section { margin-bottom: 8pt; }
+.ev-title {
+  font-size: 8pt;
+  font-weight: 700;
+  color: #555;
+  margin-bottom: 3pt;
+}
+.ev-link {
+  font-size: 9pt;
+  color: #1a4fa3;
+  background: #eef3fd;
+  border: 1px solid #c5d4f0;
+  border-radius: 3px;
+  padding: 4pt 8pt;
+  display: inline-block;
+}
+
+/* ── Box do validador ───────────────────────────────────── */
+.validator-box {
+  border: 1px solid #c5d4f0;
+  border-left: 4px solid #1a4fa3;
+  border-radius: 3px;
+  padding: 8pt 10pt;
+  background: #f4f7fd;
+  margin-top: 6pt;
+}
+.validator-label {
+  font-size: 8pt;
+  font-weight: 700;
+  color: #1a4fa3;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-bottom: 5pt;
+}
+.validator-text {
+  font-size: 8.5pt;
+  color: #2c3e50;
+  line-height: 1.55;
+}
+
+/* ── Imagens de evidência ───────────────────────────────── */
+.ev-images { display: flex; flex-wrap: wrap; gap: 8pt; margin-top: 6pt; }
+.ev-fig { margin: 0; width: 47%; break-inside: avoid; }
+.ev-fig img {
+  width: 100%;
+  max-height: 170px;
+  object-fit: contain;
+  border: 1px solid #c8d0de;
+  border-radius: 3px;
+  background: #fff;
+  display: block;
+}
+.ev-fig figcaption {
+  font-size: 7.5pt;
+  color: #555;
+  text-align: center;
+  word-break: break-all;
+  margin-top: 3pt;
+}
+
+/* ── Rodapé ─────────────────────────────────────────────── */
+.report-footer {
+  margin-top: 40pt;
+  border-top: 1px solid #ccc;
+  padding-top: 6pt;
+  font-size: 8pt;
+  color: #888;
+  text-align: center;
+}
+
+@media print {
+  .cover { min-height: 240mm; }
+  .dim-section, .summary-section { break-before: page; }
+  .crit-block { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ CAPA ══════════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-logo-area">
+    <div class="cover-logo-box">
+      <div class="cover-logo-tp">TP</div>
+      <div class="cover-logo-text">
+        Programa Nacional de<br>
+        <strong>Transparência Pública</strong>
+      </div>
+    </div>
+  </div>
+
+  <h1>Relatório de Avaliação da Transparência Pública</h1>
+  <div class="cover-year">2026</div>
+
+  <table class="cover-meta-table">
+    <tr>
+      <td><strong>Questionário:</strong> —</td>
+      <td><strong>Status:</strong> Validado</td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>Entidade Avaliada:</strong> ${esc(meta.entity || 'Não informado')}</td>
+    </tr>
+    <tr>
+      <td>
+        <strong>Índice de Transparência:</strong>
+        <span class="idx-badge">${idx}%</span>
+        <span class="idx-class">${classificacao(idx)}</span>
+      </td>
+      <td><strong>Classificação:</strong> ${classificacao(idx)}</td>
+    </tr>
+    <tr>
+      <td><strong>Auditor(a):</strong> ${esc(meta.auditor || '—')}</td>
+      <td><strong>Data:</strong> ${esc(dateStr)}</td>
+    </tr>
+    ${meta.portal ? `<tr><td colspan="2"><strong>Portal auditado:</strong> <a href="${esc(meta.portal)}">${esc(meta.portal)}</a></td></tr>` : ''}
+    ${meta.scope ? `<tr><td colspan="2"><strong>Escopo:</strong> ${esc(meta.scope)}</td></tr>` : ''}
+  </table>
+</div>
+
+<!-- ══ RESUMO ════════════════════════════════════════════════════ -->
+<section class="summary-section">
+  <h2 class="section-heading">RESUMO</h2>
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>Dimensão</th>
+        <th>Itens</th>
+        <th>Avaliação</th>
+        <th>Validação</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${dimSummaryRows}
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ DIMENSÕES ════════════════════════════════════════════════ -->
+${dimSections}
+
+<!-- ══ RODAPÉ ═══════════════════════════════════════════════════ -->
+<div class="report-footer">
+  Programa Nacional de Transparência Pública – PNTP &nbsp;·&nbsp;
+  Relatório emitido em ${dateStr}
+  ${meta.auditor ? ' &nbsp;·&nbsp; Auditor(a): ' + esc(meta.auditor) : ''}
+</div>
+
+</body>
+</html>`;
+    }
+    // ═══════════════════════════════════════════════════════════════
+
+    function downloadBlob(content, type, name) {
+      const url = URL.createObjectURL(new Blob([content], { type }));
+      const a = document.createElement('a');
+      a.href = url; a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function downloadFinalReport(format) {
+      const meta = getReportMeta();
+      const date = new Date().toISOString().slice(0, 10);
+      if (format === 'txt') {
+        downloadBlob('\uFEFF' + buildTextReport(meta), 'text/plain;charset=utf-8', `relatorio_pntp_${date}.txt`);
+        showToast('TXT estruturado gerado.', 'ok');
+        return;
+      }
+      const html = buildHtmlReport(meta);
+      if (format === 'doc') {
+        downloadBlob('\uFEFF' + html, 'application/msword;charset=utf-8', `relatorio_pntp_${date}.doc`);
+        showToast('Documento gerado.', 'ok');
+        return;
+      }
+      // PDF via janela de impressão
+      const reportWindow = window.open('', '_blank');
+      if (!reportWindow) { showToast('Permita pop-ups para gerar o PDF.', 'warn'); return; }
+      reportWindow.document.open();
+      reportWindow.document.write(html);
+      reportWindow.document.close();
+      reportWindow.onload = () => { setTimeout(() => reportWindow.print(), 400); };
+      showToast('Janela de impressão aberta — escolha "Salvar como PDF".', 'ok');
+    }
+
+    function exportData() {
+      const all = getAllCriteria();
+      const rows = [['ID', 'Critério', 'Classificação', 'Status', 'URL', 'Tipo de achado', 'Problema identificado', 'Sugestão', 'Observações', 'Evidências', 'Itens de Verificação']];
+      all.forEach(c => {
+        const cr = getCriterio(c.id);
+        const quote = value => `"${String(value || '').replace(/"/g, '""')}"`;
+        rows.push([c.id, quote(c.text), c.class, cr.status, cr.url || '', quote(cr.tipoProblema), quote(cr.problema), quote(cr.sugestao), quote(cr.notas), quote((cr.evidencias || []).map(e => e.name).join('; ')), c.items.join(';')]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      downloadBlob('\uFEFF' + csv, 'text/csv;charset=utf-8;', `pntp_defensoria_${new Date().toISOString().slice(0, 10)}.csv`);
+      showToast('CSV exportado com sucesso!', 'ok');
+    }
+
+    function openImport() { document.getElementById('importModal').classList.add('open'); }
+    function closeImport() { document.getElementById('importModal').classList.remove('open'); }
+    function doImport() {
+      try {
+        const data = JSON.parse(document.getElementById('importText').value);
+        if (data.criterios) { state = data; saveState(); location.reload(); }
+        else { showToast('Formato inválido!', 'warn'); }
+      } catch (e) { showToast('JSON inválido!', 'warn'); }
+    }
+
+    function confirmReset() {
+      if (confirm('Tem certeza? Todos os dados serão apagados.')) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    }
+
+    function showToast(msg, type = 'ok') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `toast ${type} show`;
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function updateLastSave() {
+      const el = document.getElementById('lastSave');
+      if (el && state.lastSave) {
+        const d = new Date(state.lastSave);
+        el.textContent = `Salvo ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+      }
+    }
+
+    function init() {
+      try { runMetricUnitTests(); console.info('Testes PNTP 2026: aprovados.'); }
+      catch (error) { console.error('Falha nos testes:', error); }
+      buildNav();
+      updateNavCounts();
+      updateGlobalIndex();
+      renderDashboard();
+      updateLastSave();
+      document.getElementById('importModal').addEventListener('click', function (e) { if (e.target === this) closeImport(); });
+      document.getElementById('finalReportModal').addEventListener('click', function (e) { if (e.target === this) closeFinalReport(); });
+    }
+
+    init();
+  </script>
 </body>
 </html>
